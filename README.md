@@ -108,3 +108,59 @@ random-generator states. The matching .npz contains the inference actor.
 Use `--resume <checkpoint.pt>` with the original configuration and a larger
 step budget. Workers begin new episodes on resume. Exact continuation of the
 training stream is not guaranteed.
+
+## Pilot and replay
+
+Use FFmpeg and FFprobe with H.264 support, DejaVu Sans, Pillow, EGL and
+a working GPU driver. The training process does not render. Launch the
+following from a private experiment directory in a tmux session with
+the active environment. Save all console output to private logs.
+
+```bash
+bash "$SRC/pilot.sh" human/00004096.npz pilot >pilot.log 2>&1
+cd pilot
+python "$SRC/starts_bank.py" human.npz heldout heldout.npz --count 30 --sources 224 --workers 7
+python "$SRC/heldout.py" human.npz context/00053248.npz heldout.npz validation --workers 7
+```
+
+The pilot builds training and development banks, then trains nominal PPO
+and expands it to Context PPO. A 50,000-step budget per device stage rounds
+up to 53,248 transitions in whole batches. Use the numbered checkpoint,
+not an automatically changing symlink, when comparing a recorded run.
+The Context stage mixes two parts dynamic 30 s scripts with one part
+constant normal and one part constant reduced capacity. The 90 s acceptance
+schedule uses knots at 0, 20, 50, 60 and 90 seconds. Left and right glutmax
+and hamstrings reach 0.98 and 0.95 of their nominal active force, then recover
+to 0.993 and 0.9825. The last sampled interval starts at 89.98 seconds.
+
+The development screen advances each start through 5, 30 and 90 seconds.
+The short screening gate uses the 30 s schedule. The lowest-index start
+passing every gate supplies the video. Failed runs remain on disk.
+The mean forward velocity window is 0.81 to 0.99 m/s. The 90 s video samples
+every other control boundary at 25 fps. A contiguous excerpt covers seconds
+35 through 65. The renderer matches the display plane to the width of the
+heightfield and shows lateral displacement. It uses stored states, with
+no extrapolation. Video checks cover duration, timestamps, decoding and
+frame-by-frame identity of the excerpt.
+
+For an existing private delivery directory with models, starts and evaluation
+subdirectories, the following commands verify the saved run and create a
+new evaluation in a fresh directory. The checks use the same binary builds
+as training. Numerical drift across other builds can change long trajectories.
+
+```bash
+python "$SRC/verify.py" "$DELIVERY"
+python "$SRC/evaluate.py" "$DELIVERY/models/human.npz" "$DELIVERY/models/context.npz" \
+    "$DELIVERY/starts/dev.npz" replay --index 1 --seconds 90
+python "$M4R_LITE/tools/pilot.py" --check replay/rollout.csv --mode correct --seconds 90
+python "$SRC/video.py" replay
+```
+
+The trace contains 4,501 integration states and 108,000 physics records.
+Each physics row contains start time, ending height, left-boundary gaps
+R/L, measured torques R/L, ending slider positions and device angles R/L,
+actuator velocities and work R/L, sum of squared activations, contact count
+and 26 muscle forces. The interval maxima include the final boundary.
+Positive and negative motor work use measured actuator forces and velocities.
+The activation cost sums all 26 squared activations before integration.
+Its scale is not directly comparable to the lost historical metric.
