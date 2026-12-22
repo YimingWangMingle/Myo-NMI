@@ -1,0 +1,161 @@
+"""On-policy transitions. Evaluation and training use disjoint reset sources."""
+import json
+from pathlib import Path
+import numpy as np
+from walker import Walker, KIT, forward, actor, capacity, TARGET, DT, HZ
+from human import DEFAULT
+
+DEV = (0,10,20,30,40,50)
+
+
+class Rollout:
+    def __init__(self, options, rank):
+        self.opt = options
+        self.rng = np.random.default_rng(options.seed + 1031*rank)
+        self.w = w = Walker()
+        self.exo = options.mode!='human'
+        self.context = options.mode=='context'
+        if self.exo:
+            w.human = actor(options.human)
+            self.bank = dict(np.load(options.bank,allow_pickle=False))
+            assert set(self.bank['split'])=={'train'}
+        w.target = options.input_speed
+        cfg = json.loads(DEFAULT.with_name('session_config.json').read_text())['env_params']
+        weights = cfg['reward_keys_and_weights']
+        ref = w.ref
+        self.qw = np.array([weights['qpos_imitation_rewards'][k] for k in w.h.pos])
+        self.vw = np.array([weights['qvel_imitation_rewards'][k] for k in w.h.vel])
+        self.qref = np.stack([ref['q_'+k] for k in w.h.pos],1)
+        self.vref = np.stack([ref['dq_'+k] for k in w.h.vel],1)*(TARGET/ref['dq_pelvis_tx'])[:,None]
+        self.pool = []
+        self.recent = []
+        self.reset()
+
+    def reset(self):
+        w,rng = self.w,self.rng
+        self.rho = (1.,1.)
+        self.dynamic = False
+        if self.exo:
+            i = rng.integers(len(self.bank['state']))
+            w.reset(state=self.bank['state'][i],history=self.bank['history'][i])
+            self.frame = self.bank['phase'][i]
+            if self.context:
+                kind = rng.integers(4)
+                self.dynamic = kind<2
+                if kind==2:
+                    self.rho = (.98,.95)
+                elif kind==3:
+                    self.rho = (1.,1.)
+        elif self.pool and rng.random()<.30:
+            state,self.frame = self.pool[rng.integers(len(self.pool))]
+            w.reset(state=state)
+        else:
+            self.frame = rng.integers(100,3000)
+            w.reset(self.frame,1.25,self.opt.align)
+        self.recent = []
+
+    def collect(self, policy, std, steps, speed_weight):
+        w = self.w
+        na = len(std)
+        no = policy[0].shape[1]
+        data = np.empty((steps,no+na+6),np.float32)
+        noise = self.rng.standard_normal((steps,na)).astype(np.float32)
+        episodes = []
+        totals = np.zeros(7)
+        for i in range(steps):
+            if self.dynamic:
+                self.rho = capacity(w.k/HZ,30)
+            if self.context:
+                w.scale.set(self.rho)
+            obs = w.device(self.rho if self.context else ()) if self.exo else w.obs()
+            mu = forward(policy,obs)
+            action = mu+std*noise[i]
+            prev = w.hist.copy()
+            if self.exo:
+                fell = w.step(exo=action)
+            else:
+                fell = w.step(raw=action)
+            self.frame = (self.frame+TARGET/1.28)%w.length
+            j = int(self.frame)
+            qd = w.d.qpos[w.h.pi]-self.qref[j]
+            vd = w.d.qvel[w.h.vi]-self.vref[j]
+            imitation = self.qw@np.exp(-8*qd*qd)+self.vw@np.exp(-8*vd*vd)
+            speed = np.exp(-5*(w.d.qvel[w.dx]-TARGET)**2)
+            gap = max(w.out[1:3])
+            limit = max(0.,(gap-40)/10)**2
+            effort = w.out[8]
+            torque = w.hist@w.hist
+            delta = w.hist-prev
+            change = delta@delta
+            totals += (imitation,speed,effort,torque,change,limit,gap)
+            reward = DT*(1.+speed_weight*speed+imitation-.01*effort
+                         -.002*torque-.02*change-.25*min(limit,9.))
+            if fell:
+                reward -= .5
+            end = fell or w.k>=1500
+            data[i,:no] = obs
+            data[i,no:no+na] = action
+            data[i,-6:] = (noise[i]@noise[i],reward,float(end),float(fell),w.k,w.out[8])
+            if not self.exo:
+                # Samples are only admitted after at least one further second of gait.
+                if w.k%10==0 and w.k>=45 and gap<45 and w.d.qvel[w.dx]>.45:
+                    self.recent.append((w.k,w.save(),self.frame))
+                if self.recent and w.k-self.recent[0][0]>=50 and not fell:
+                    _,state,phase = self.recent.pop(0)
+                    self.pool.append((state,phase))
+                    self.pool = self.pool[-20:]
+            if end:
+                episodes.append((w.elapsed,w.distance()/w.elapsed,int(fell)))
+                self.reset()
+        if self.dynamic:
+            self.rho = capacity(w.k/HZ,30)
+        nxt = w.device(self.rho if self.context else ()) if self.exo else w.obs()
+        return data,nxt,episodes,totals,len(self.pool)
+
+    def validate(self, policy, idx, seconds):
+        w = self.w
+        if self.exo:
+            bank = dict(np.load(self.opt.dev,allow_pickle=False))
+            assert set(bank['split'])=={'dev'}
+            w.reset(state=bank['state'][idx],history=bank['history'][idx])
+        else:
+            w.reset(DEV[idx],1.25,self.opt.align)
+        peak = hinge = torque = 0.
+        strikes = []
+        last = w.feet()
+        for k in range(50*seconds):
+            if self.context:
+                rho = capacity(k/50,90 if seconds==90 else 30)
+                w.scale.set(rho)
+            if self.exo:
+                done = w.step(exo=forward(policy,w.device(rho if self.context else ())))
+            else:
+                done = w.step(raw=forward(policy,w.obs()))
+            peak = max(peak,*w.out[1:3])
+            hinge = max(hinge,w.out[5])
+            torque = max(torque,*abs(w.out[3:5]))
+            feet = w.feet()
+            for a in (0,1):
+                if feet[a] and not last[a]:
+                    strikes.append(a)
+            last = feet
+            if done:
+                break
+        return [float(v) for v in (w.elapsed,w.distance()/w.elapsed,peak,hinge,torque,
+                sum(a!=b for a,b in zip(strikes,strikes[1:])),w.fall)]
+
+
+def worker(options,rank,pipe):
+    import traceback
+    try:
+        train = Rollout(options,rank)
+        dev = Rollout(options,100+rank)
+        while True:
+            op,args = pipe.recv()
+            if op=='quit':
+                break
+            result = train.collect(*args) if op=='train' else dev.validate(*args)
+            pipe.send(result)
+    except Exception:
+        pipe.send(traceback.format_exc())
+        raise
