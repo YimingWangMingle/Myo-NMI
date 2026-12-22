@@ -35,3 +35,21 @@ a one-second ramp, a 4 Nm absolute limit, a 32 Nm/s slew limit, and suppression
 of outward demand within 0.04 rad of either device hinge limit. Soft-limit
 excursions are reported separately. This is a simulation protocol and does
 not establish human safety or clinical benefit.
+
+## Stage 2 compatibility
+
+Use the kit source verifier to obtain the pinned SMAT checkout. In a separate
+Python 3.11 environment install the upstream repository and its pinned
+requirements. From its `rl_train` directory, run `check_smat.py` by absolute
+path, passing a dedicated copy of the upstream `stage2_exo_mass` directory.
+Use EGL on headless NVIDIA hosts. The check compares action means against
+native deterministic inference and replays each physical interval from the
+corresponding native integration state.
+
+The official class inherits from `env_base.MujocoEnv`. Its robot maps normalized
+muscle actions linearly to the actuator range. Apply `(clip(a, -1, 1) + 1) / 2`
+exactly once. This supersedes the sigmoid used by the kit's historical
+diagnostic. The native locked-start comparison over 189 intervals measured
+maximum actor error below 1e-6 and excitation error below 3e-8.
+The original passive model and the reconstructed Hippo have different masses.
+Normalize foot sensors by each compiled model's total weight.

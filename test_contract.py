@@ -34,7 +34,7 @@ class Contract(unittest.TestCase):
         trace = np.zeros((24,42))
         d2 = mj.MjData(w.m)
         mj.mj_setState(w.m,d2,w.save(),mj.mjtState.mjSTATE_INTEGRATION)
-        d2.ctrl[:26] = w.h.excitation(w.d,w.target)
+        d2.ctrl[:26] = .5+.5*w.h.raw_action(w.obs())
         w.step(trace=trace)
         peaks = np.zeros(2)
         for i in range(24):

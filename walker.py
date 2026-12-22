@@ -114,7 +114,7 @@ class Walker:
         d = self.d
         if raw is None:
             raw = forward(self.human,self.obs())
-        d.ctrl[:26] = 1./(1.+np.exp(-5.*(np.clip(raw,-1.,1.)-.5)))
+        d.ctrl[:26] = .5+.5*np.clip(raw,-1.,1.)
         if exo is not None:
             cmd,self.reason = self.shield(exo)
             self.hist[:] = cmd
