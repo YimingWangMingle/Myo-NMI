@@ -162,3 +162,128 @@ coverage, common completions and common first-five-second windows even
 when there are no eligible pairs. A positive effect requires at least ten
 eligible pairs, a positive lower confidence bound and no stability or
 speed sacrifice. No holdout outcome is used for video selection.
+
+## P0-R guarded continuation
+
+The path-tracking entry points use the original P0 code at
+`abc935d1b043b565c554a6f532b4e0761e1e4767`. Keep both the P0 run and
+its input kit read-only. Set the environment as above. Keep PREBASE at the
+P0 experiment root, PREV at its per-host job directory, DELIVERY at the
+restored input bundle, and M4R_LITE at the original kit. ROOT is a new
+private workspace, SRC its source checkout, RUN a per-run private directory
+with the same basename on both machines. Run the following from ROOT.
+The root, input and job paths must agree on the two machines. Export H as
+A or B and include SRC on PYTHONPATH. Preserve the numerical library thread
+limits above. Limit LP_NUM_THREADS to 1. Only A needs Optuna 4.6.0.
+Build interval.so with the existing build script before running the checks.
+No clouds, accounts, credentials or host connections are provisioned by
+these scripts.
+
+### Guard and handoff
+
+The original authorization ends at 2026-12-27 00:00 UTC. The compiled
+cutoff is deliberate. Expired or closed runs cannot be resumed by changing
+the host timezone, restarting a queue or deleting a log. A future run
+requires separate authorization, a newly reviewed absolute cutoff, new
+private directory and new control file. The self-test uses a separate
+temporary directory and a simulated deadline. It terminates only its own
+process group.
+
+Prepare the same private control JSON on both machines. It includes
+`run_id` equal to the run directory basename, `deadline` as Unix time,
+`spent` in CNY, `primary` set to nominal, and two records under `hosts`.
+Each record specifies `hour` in incremental CNY per hour, `from` as the
+absolute start of billing and `unit` in seconds. The original machines
+were prepaid and had zero marginal cost. The more restrictive of time
+and spend wins. Do not reuse the original cost assumptions on paid
+instances. A stopped process does not release a cloud instance.
+
+```bash
+umask 077
+python src/p0r_auto.py selftest
+python src/p0r_auto.py preflight "$CONTROL"
+tmux new-session -d -s p0r 'python src/p0r_auto.py start >guard.log 2>&1'
+python src/p0r_auto.py status
+```
+
+Each host needs its own environment exported inside tmux. Use the same
+control file digest. Keep a single coordinator on A. A private relay
+copies closed files from each host's outbox to its peer's inbox, using
+atomic renames. It never shares the live SQLite database. Preserve file
+names and verify referenced weight hashes. Mirror the two job trees
+separately for backup. A remote guard is independent of this relay.
+Use `python src/p0r_auto.py pause` on each host for a manual stop.
+`python src/p0r_auto.py summary` reads the terminal report.
+
+### Versioned stages
+
+Submit stage descriptors once, in order, after confirming their prerequisites.
+Each descriptor names one local allowlisted script and its SHA-256 digest.
+The two hosts execute the same stage list. Wait for each .done record and
+check its return code. Use a fresh descriptor name only after diagnosing a
+failed stage. Earlier valid checkpoints stay in their original directories.
+
+```python
+from p0r_auto import BASE, root, dump, sha, allow
+def submit(order, script, last=False):
+    f = root() / "stages" / (order + ".json")
+    assert allow(new=True) and not f.exists()
+    dump(f, dict(script=script, sha=sha(BASE/script), args=[], finish=last))
+# Submit only when the guard is ready and the previous stage has succeeded.
+# submit("01-bank", "p0r_prepare.py")
+# submit("02-diagnostics", "p0r_diag.py")
+# submit("03-regression", "test_p0r.py")
+# submit("04-paired", "p0r_smoke.py")
+# submit("05-search", "p0r_study.py", True)
+```
+
+Between the first two stages exchange the wide and blind bank files,
+rules and digests under RUN/starts. The screened six and the 24-source
+development set stay distinct. The 30-source blind set excludes the
+original bank and the first 128 original generation attempts. Each of
+six phase bins has equal representation. The only eligibility tests
+use physical stride boundaries before any new candidate is run. The
+source IDs identify reference episodes, not independent people.
+
+The diagnostic stage uses development traces and the already recorded
+P0 historical regression. Each axis is checked against the pelvis
+world position. Heading estimated from multiple foot strikes is a
+diagnostic only. For P0-R the original 65 features may be followed by
+tanh of signed world Y departure in metres, then optionally tanh of
+four times the filtered lateral velocity. Only a physical reset updates
+the target line. New input columns in actor and critic start at zero.
+A warm start resets both optimizers. A recovery from the same trial
+loads both optimizers and checks the real learning rates. The first
+16,384-transition interval is also the recovery test. The worker starts
+from a new episode after process restart. Within a process a 512-step
+rollout boundary never resets the environment. Time-limit bootstrapping
+uses the last observation before reset and cuts the GAE recursion there.
+
+A trial descriptor records its start hashes, step origin, cumulative cap,
+seed, horizon, cost weights and model width. The training command is
+generated by `p0r_conf.py`. It is saved next to the trial configuration.
+`fit.sh --trial` consumes the configuration. For a late-exposure study
+the recorded launch uses `p0r_late.py` or `p0r_support.py`, preserving
+the initial policy while changing the exploration standard deviation
+or the training bank. The additional support bank uses only unused
+training-range sources and explicit phase/contact strata. No evaluation
+source is copied into training. The present run introduced adaptive
+cohorts from cohort 4, exposure control from 9 and additional training
+support from 12. Use the archived book, per-trial arguments, source
+digests and optimizer checkpoints to replay exact tickets. TPE sampling
+order itself can change with asynchronous completion order.
+
+### Decision and archival
+
+The six-start screens store a control-rate trajectory plus substep
+effort and safety summaries and retain failure tails. The selected
+video replay and any one-shot blind validation include raw substeps.
+Use `reports`, `book`, `trials`, `eval`, the A database snapshot,
+`historical` and `movies` as separate private outputs. Recompute
+SHA-256 after transfer. The eligible primary device is Nominal. Only a
+Passive wide-development pass rate of at least 90% without hardware
+faults can unlock device training. A single blind lock controls both
+hosts, and only the original five conditions at each source can enter
+the final test. All earlier P0 criteria remain in force. A 90-second
+development movie cannot substitute for the independent stability or
+paired unloading tests. A closed blind set has no measured pass rate.

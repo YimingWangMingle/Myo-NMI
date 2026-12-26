@@ -27,7 +27,11 @@ def launch(p):
     env=dict(os.environ,P0R_EVAL_ID=c['id'])
     with (p/'training.log').open('a') as f:
         print(iso(),'starting',c['id'],file=f,flush=True)
-        return sp.Popen(['bash',str(BASE/'fit.sh'),'--trial',str(p/'trial.json')],stdout=f,stderr=sp.STDOUT,env=env)
+        args=['bash',str(BASE/'fit.sh'),'--trial',str(p/'trial.json')]
+        if c.get('policy_std') is not None:
+            recipe=BASE/('p0r_support.py' if c.get('support_sha') else 'p0r_late.py')
+            args=[sys.executable,str(recipe),str(p/'trial.json')]
+        return sp.Popen(args,stdout=f,stderr=sp.STDOUT,env=env)
 def screens(p):
     c=get(p/'trial.json')
     return [get(f) for f in sorted(p.glob('screen-*.json'))]
