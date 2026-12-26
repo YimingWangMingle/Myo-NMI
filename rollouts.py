@@ -27,6 +27,10 @@ class Rollout:
         self.vw = np.array([weights['qvel_imitation_rewards'][k] for k in w.h.vel])
         self.qref = np.stack([ref['q_'+k] for k in w.h.pos],1)
         self.vref = np.stack([ref['dq_'+k] for k in w.h.vel],1)*(TARGET/ref['dq_pelvis_tx'])[:,None]
+        if options.p0 and options.moving_bank and not self.exo:
+            with np.load(options.bank,allow_pickle=False) as z:
+                assert set(z['split'])=={'train'}
+                self.bank={k:z[k] for k in ('state','history','phase')}
         self.pool = []
         self.recent = []
         self.reset()
@@ -39,13 +43,17 @@ class Rollout:
             i = rng.integers(len(self.bank['state']))
             w.reset(state=self.bank['state'][i],history=self.bank['history'][i])
             self.frame = self.bank['phase'][i]
-            if self.context:
+            if self.context and not self.opt.p0:
                 kind = rng.integers(4)
                 self.dynamic = kind<2
                 if kind==2:
                     self.rho = (.98,.95)
                 elif kind==3:
                     self.rho = (1.,1.)
+        elif self.opt.p0 and self.opt.moving_bank and rng.random()<.70:
+            i = rng.integers(len(self.bank['state']))
+            w.reset(state=self.bank['state'][i],history=self.bank['history'][i])
+            self.frame = self.bank['phase'][i]
         elif self.pool and rng.random()<.30:
             state,self.frame = self.pool[rng.integers(len(self.pool))]
             w.reset(state=state)
@@ -53,6 +61,8 @@ class Rollout:
             self.frame = rng.integers(100,3000)
             w.reset(self.frame,1.25,self.opt.align)
         self.recent = []
+        self.prev_y = w.d.body('pelvis').xpos[1]
+        self.speed_y = 0.
 
     def collect(self, policy, std, steps, speed_weight):
         w = self.w
@@ -90,6 +100,14 @@ class Rollout:
             totals += (imitation,speed,effort,torque,change,limit,gap)
             reward = DT*(1.+speed_weight*speed+imitation-.01*effort
                          -.002*torque-.02*change-.25*min(limit,9.))
+            if self.opt.p0:
+                assert tuple(self.rho)==(1.,1.)
+                if self.opt.lateral:
+                    y = w.d.body('pelvis').xpos[1]
+                    self.speed_y = .96*self.speed_y + .04*(y-self.prev_y)/DT
+                    self.prev_y = y
+                    reward -= DT*min(2.,self.opt.lateral*self.speed_y**2)
+                reward -= DT*(self.opt.load_cost-.01)*effort
             if fell:
                 reward -= .5
             end = fell or w.k>=1500
@@ -112,7 +130,17 @@ class Rollout:
         nxt = w.device(self.rho if self.context else ()) if self.exo else w.obs()
         return data,nxt,episodes,totals,len(self.pool)
 
-    def validate(self, policy, idx, seconds):
+    def validate(self, policy, idx, seconds, step=0):
+        if self.opt.p0:
+            import p0
+            p0.dressed = self.w
+            opt = self.opt
+            mode = opt.mode if self.exo else 'passive'
+            ck = opt.out/f'{step:08d}.npz'
+            r = p0.episode(('dev',idx,mode,opt.out/f'dev{step:08d}',opt.human if self.exo else ck,
+                            ck if self.exo else None,opt.input_speed,False))
+            return [float(r[k]) for k in ('seconds','speed','gap','hinge','motor','alt','fall',
+                                          'passed','dy','per_s','old')]
         w = self.w
         if self.exo:
             bank = dict(np.load(self.opt.dev,allow_pickle=False))

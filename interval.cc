@@ -17,7 +17,7 @@ static double gap(const mjModel *m,const mjData *d,int eq){
 // ids = pelvis height, two connects, two motor ids, two hinge ids, two sliders
 // out = min height, gaps RL, signed peak torque RL, max limit excursion,
 // max |slide| RL, sum activation^2 mean, positive/negative mechanical work
-extern "C" int interval(const mjModel *m,mjData *d,int *ids,double *out,double *trace){
+static int integrate(const mjModel *m,mjData *d,int *ids,double *out,double *trace,int stride){
     std::fill(out,out+11,0.);
     out[0]=d->qpos[ids[0]];
     int n=0;
@@ -26,10 +26,10 @@ extern "C" int interval(const mjModel *m,mjData *d,int *ids,double *out,double *
         const bool last=k==24 || (n && out[0]<.70);
         if(last) mj_forward(m,d);
         else { mj_step(m,d); n++; }
-        double *row=trace ? trace+42*k : nullptr;
+        double *row=trace ? trace+stride*k : nullptr;
         if(row && !last) {row[0]=t;row[1]=d->qpos[ids[0]];}
         out[0]=std::min(out[0],d->qpos[ids[0]]);
-        for(int j=0;j<2;j++){
+        for(int j=0;ids[1]>=0 && j<2;j++){
             double g=gap(m,d,ids[1+j]);
             out[1+j]=std::max(out[1+j],g);
             int a=ids[3+j], hinge=ids[5+j], s=ids[7+j];
@@ -48,8 +48,16 @@ extern "C" int interval(const mjModel *m,mjData *d,int *ids,double *out,double *
         if(last)break;
         double act2=mju_dot(d->act,d->act,26);
         out[8]+=act2;
+        if(row && stride==68)mju_copy(row+42,d->act,26);
         if(row){row[14]=act2;row[15]=d->ncon;mju_copy(row+16,d->actuator_force,26);}
     }
     out[8]/=n;
     return n;
+}
+
+extern "C" int interval(const mjModel *m,mjData *d,int *ids,double *out,double *trace){
+    return integrate(m,d,ids,out,trace,42);
+}
+extern "C" int interval_full(const mjModel *m,mjData *d,int *ids,double *out,double *trace){
+    return integrate(m,d,ids,out,trace,68);
 }

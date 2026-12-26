@@ -21,6 +21,9 @@ STATE = mj.mjtState.mjSTATE_INTEGRATION
 _interval = ct.CDLL(str(Path(__file__).with_name('interval.so'))).interval
 _interval.argtypes = [ct.c_void_p]*5
 _interval.restype = ct.c_int
+_full = ct.CDLL(str(Path(__file__).with_name('interval.so'))).interval_full
+_full.argtypes = _interval.argtypes
+_full.restype = ct.c_int
 
 
 def forward(weights, obs):
@@ -122,7 +125,11 @@ class Walker:
             self.reason = 0
             self.hist[:] = 0
         d.ctrl[self.motors] = self.hist/4.
-        self.n = _interval(*self.call,None if trace is None else trace.ctypes.data)
+        if trace is not None and (trace.dtype!=np.float64 or not trace.flags.c_contiguous
+                                  or trace.shape not in ((24,42),(24,68))):
+            raise ValueError('bad interval buffer')
+        step_fn = _full if trace is not None and trace.shape[1]==68 else _interval
+        self.n = step_fn(*self.call,None if trace is None else trace.ctypes.data)
         self.k += 1
         self.elapsed = d.time-self.t0
         self.fall = self.out[0]<.70

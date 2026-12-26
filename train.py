@@ -35,6 +35,11 @@ def args():
     p.add_argument('--std',type=float)
     p.add_argument('--switch',type=int,default=500000)
     p.add_argument('--resume',type=Path)
+    p.add_argument('--p0',action='store_true',help='normal strength, full development screening')
+    p.add_argument('--lateral',type=float,default=0.)
+    p.add_argument('--load-cost',type=float,default=.01)
+    p.add_argument('--moving-bank',action='store_true')
+    p.add_argument('--origin-step',type=int,default=0)
     a = p.parse_args()
     if a.mode!='human' and not (a.human and a.bank and a.dev):
         p.error('provide the frozen human and distinct train/dev banks')
@@ -131,7 +136,8 @@ def run(opt,pipes):
     print('start',opt.mode,step,'std',std.min(),std.max(),'workers',len(pipes))
     progress = time.perf_counter()
     n0 = step
-    next_save = (step//opt.save+1)*opt.save
+    offset = opt.origin_step if opt.p0 else 0
+    next_save = offset+((step-offset)//opt.save+1)*opt.save
     while step<opt.steps:
         weights = as_np(actor)
         sw = 2.5 if human and step<opt.switch else 5.
@@ -197,17 +203,22 @@ def run(opt,pipes):
                      sps=round((step-n0)/(time.perf_counter()-progress)))
         if step>=next_save or step>=opt.steps or update==1:
             weights = as_np(actor)
+            if opt.p0:
+                export(actor,out/f'{step:08d}.npz')
             results = []
             for i in range(0,6,N):
                 group = pipes[:min(N,6-i)]
                 for j,p in enumerate(group):
-                    p.send(('eval',(weights,i+j,opt.validate)))
+                    p.send(('eval',(weights,i+j,opt.validate,step)))
                 results.extend(receive(p) for p in group)
             v = np.array(results)
             stats['dev'] = v.round(6).tolist()
             ok = (v[:,6]==0)&(v[:,2]<=50)&(v[:,3]<=0)&(abs(v[:,1]-.9)<=.09)&(v[:,5]>=4)
             score = float((v[:,0]-.2*abs(v[:,1]-.9)-.005*np.maximum(v[:,2]-50,0)
                            +2*ok+.5*(v[:,6]==0)).mean())
+            if opt.p0:
+                ok = v[:,7].astype(bool)
+                score = float(1000*sum(ok)+10*sum(v[:,6]==0)-np.mean(abs(v[:,8])))
             stats.update(score=score,passed=int(ok.sum()))
             improved = score>best
             best = max(best,score)
@@ -226,7 +237,7 @@ def run(opt,pipes):
                     tmp.replace(out/(name+ext))
             print('dev',step,'s',v[:,0].round(2),'m/s',v[:,1].round(2),
                   'gap',v[:,2].round(1),'passed',int(ok.sum()),'sps',stats['sps'],flush=True)
-            next_save = (step//opt.save+1)*opt.save
+            next_save = offset+((step-offset)//opt.save+1)*opt.save
         print(json.dumps(stats),file=log)
     print('finished',step,flush=True)
 
