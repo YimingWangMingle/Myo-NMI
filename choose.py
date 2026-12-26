@@ -2,6 +2,7 @@
 import shutil,json
 from p0 import *
 import sys
+import p0r_conf as cfg
 root=Path(sys.argv[2]).resolve()
 out=root/'models'
 out.mkdir(exist_ok=True)
@@ -9,11 +10,12 @@ out.mkdir(exist_ok=True)
 
 def records(f,mode):
     r=sorted((json.loads(x.read_text()) for x in f.glob(mode+'-*/metrics.json')),key=lambda x:x['index'])
-    assert [x['index'] for x in r]==list(range(6)) and all(x['split']=='dev' for x in r),f
+    assert [x['index'] for x in r]==list(range(cfg.ndev())) and all(x['split']=='dev' for x in r),f
     return r
 
 
 def rank(rows,ref=None):
+    if os.environ.get('P0R_CONFIG'):return cfg.key(cfg.summarize(rows))
     complete=[x for x in rows if x['completed']]
     def avg(k,target):
         return float(np.mean([abs(x[k]-target) for x in complete])) if complete else 1e4
@@ -66,9 +68,9 @@ elif sys.argv[1]=='device':
         assert (root/host/(name+'1')/'complete').exists()
         choose(name,name,[host],root/host/'active',D/'models'/name,ref)
     lock=dict(files={x.name:digest(x) for x in sorted(out.glob('*')) if x.is_file() and x.name!='lock.json'},
-        heldout=digest(D/'starts/heldout.npz'),input_speed=1.25,seed=5601,normal=[1,1],
+        heldout=digest(D/'starts/heldout.npz'),input_speed=cfg.configured()['input_speed'],seed=5601,normal=[1,1],
         dynamic=[[0,1,1],[20,1,1],[50,.98,.95],[60,.98,.95],[90,.993,.9825]],
-        split={'A':list(range(15)),'B':list(range(15,30))},conditions=MODES,dev_indices=list(range(6)),
+        split={'A':list(range(15)),'B':list(range(15,30))},conditions=MODES,dev_indices=list(range(cfg.ndev())),
         source={x.name:digest(x) for x in Path(__file__).parent.glob('*') if x.suffix in ('.cc','.py','.sh')},
         acceptance=dict(seconds=90,speed=[.81,.99],lateral_m=1,torque_Nm=4,slew=32,gap_mm=50,
                         hinge=0,alternations=4,required=27,falls_height=.70),

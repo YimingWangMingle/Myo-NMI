@@ -4,6 +4,8 @@ from pathlib import Path
 import numpy as np
 from walker import Walker, Stage2, ActiveForceScale, KIT, mj, STATE, setup, actor, forward, capacity
 from evaluate import digest
+from p0r_auto import gate,root,get,sha
+from p0r_conf import starts,version,configured
 
 D=Path(os.environ['DELIVERY'])
 RUN=Path(os.environ['RUN'])
@@ -58,6 +60,7 @@ class Bare(Walker):
         self.x0=w.x0
         self.target=w.target
         mj.mj_forward(self.m,d)
+        self.path_reset()
         np.testing.assert_array_equal(self.obs()[:60],w.obs()[:60])
 
 
@@ -100,7 +103,7 @@ def init():
 
 def start(split,i,mode,speed,human,device):
     if split not in cache:
-        path=D/'starts'/f'{split}.npz'
+        path=starts(split)
         with np.load(path,allow_pickle=False) as z:
             cache[split]={k:z[k] for k in ['state','history','source','phase','tick','split','fraction']}
     z=cache[split]
@@ -114,6 +117,7 @@ def start(split,i,mode,speed,human,device):
         naked.transfer(w)
         w=naked
     w.human=actor(human)
+    w.path_width=w.human[0].shape[1]
     pi=actor(device) if device else None
     return w,pi,z
 
@@ -161,16 +165,24 @@ def compute(t,active,bare,reset_count):
 
 
 def episode(args):
+    gate()
     split,i,mode,out,human,dev,speed,save=args
     path=Path(out)/f'{mode}-{i:02d}'
     path.mkdir(parents=True,exist_ok=True)
     sig=dict(index=i,mode=mode,split=split,speed_input=speed,human=digest(human),
              policy=digest(dev) if dev else None,host=HOST)
+    if os.environ.get('P0R_ACTIVE'):
+        sig.update(bank=sha(starts(split)),code=version(),config=os.environ.get('P0R_EVAL_ID','diagnosis'))
     if (path/'ok').is_file():
         r=json.loads((path/'metrics.json').read_text())
         assert all(r[k]==v for k,v in sig.items()) and (path/'ok').read_text()==digest(path/'metrics.json')
         return r
-    if split=='heldout':
+    if split=='blind':
+        lock=get(root()/'blind.lock')
+        assert lock and lock['bank']==sig['bank'] and lock['code']==version()
+        assert lock['human']==sig['human'] and lock['policies'][mode]==sig['policy'] and lock['speed']==speed
+        assert i in lock['split'][HOST] and Path(out).resolve()==(root()/'final').resolve()
+    if split in ('blind','heldout'):
         with (path/'started').open('x') as f: f.write(json.dumps(sig))
     w,pi,z=start(split,i,mode,speed,human,dev)
     active=pi is not None
@@ -188,10 +200,15 @@ def episode(args):
         if mode=='dynamic': w.scale.set(rho)
         actual=np.array(w.scale.ratios())[:,0]
         x=w.obs()
-        if x[-1]!=np.float32(speed): raise AssertionError('human feature mismatch')
+        if x[64]!=np.float32(speed): raise AssertionError('human feature mismatch')
         u=forward(w.human,x)
         enc=w.device(rho if mode in ('context','dynamic') else ()) if active else np.empty(0)
         action=forward(pi,enc) if active else None
+        if mode=='probe':
+            # Constant amplitude phase-locked command inside the original Walker shield.
+            phase=2*np.pi*(float(z['fraction'][i])+k/(50*float(os.environ['P0R_PERIOD'])))
+            a=float(os.environ['P0R_SIGN'])*.125*np.sin(phase)
+            action=np.array([a,-a])
         done=w.step(raw=u,exo=action,trace=b)
         times.append(w.elapsed)
         poses.append(pose(w))
@@ -213,6 +230,14 @@ def episode(args):
     r.update(sig,source=int(z['source'][i]),tick=int(z['tick'][i]),phase=float(z['phase'][i]),
              stride_fraction=float(z['fraction'][i]),weight_N=w.h.mg,wall=time.monotonic()-t0,
              start_sha=hashlib.sha256(z['state'][i].tobytes()).hexdigest())
+    if save=='screen':
+        # A full time series at every control interval. Substep aggregates retain the P0 cost.
+        trace=path/'control.npz'
+        kw={k:t[k] for k in ('pose','time','feet','steps','cmd','human_out','raw')}
+        kw['safety']=t['interval'][:,[0,1,2,5,8]].astype('f4')
+        np.savez_compressed(trace,**kw)
+        r['control_sha']=sha(trace)
+        save=False
     if save or r['fall']:
         tail=0 if save else max(0,len(hist)-101)
         at=int(t['steps'][:tail].sum())

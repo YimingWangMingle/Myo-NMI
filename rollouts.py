@@ -11,6 +11,9 @@ DEV = (0,10,20,30,40,50)
 class Rollout:
     def __init__(self, options, rank):
         self.opt = options
+        self.cfg=options.path_cfg
+        self.max_ticks=int(self.cfg['horizon']*HZ)
+        self.rank=rank
         self.rng = np.random.default_rng(options.seed + 1031*rank)
         self.w = w = Walker()
         self.exo = options.mode!='human'
@@ -31,6 +34,8 @@ class Rollout:
             with np.load(options.bank,allow_pickle=False) as z:
                 assert set(z['split'])=={'train'}
                 self.bank={k:z[k] for k in ('state','history','phase')}
+        if self.cfg['balanced'] and hasattr(self,'bank'):
+            with np.load(options.bank) as z:self.bank['phase_bins']=(z['fraction']*8).astype(int)
         self.pool = []
         self.recent = []
         self.reset()
@@ -41,6 +46,9 @@ class Rollout:
         self.dynamic = False
         if self.exo:
             i = rng.integers(len(self.bank['state']))
+            if self.cfg['balanced']:
+                phase=self.bank['phase_bins']
+                i=int(rng.choice(np.flatnonzero(phase==rng.choice(np.unique(phase)))))
             w.reset(state=self.bank['state'][i],history=self.bank['history'][i])
             self.frame = self.bank['phase'][i]
             if self.context and not self.opt.p0:
@@ -50,8 +58,11 @@ class Rollout:
                     self.rho = (.98,.95)
                 elif kind==3:
                     self.rho = (1.,1.)
-        elif self.opt.p0 and self.opt.moving_bank and rng.random()<.70:
+        elif self.opt.p0 and self.opt.moving_bank and rng.random()<self.cfg['bank_ratio']:
             i = rng.integers(len(self.bank['state']))
+            if self.cfg['balanced']:
+                phase=self.bank['phase_bins']
+                i=int(rng.choice(np.flatnonzero(phase==rng.choice(np.unique(phase)))))
             w.reset(state=self.bank['state'][i],history=self.bank['history'][i])
             self.frame = self.bank['phase'][i]
         elif self.pool and rng.random()<.30:
@@ -63,15 +74,21 @@ class Rollout:
         self.recent = []
         self.prev_y = w.d.body('pelvis').xpos[1]
         self.speed_y = 0.
+        self.line_y = self.prev_y
+        self.travel = [(w.d.body('pelvis').xpos[0],self.prev_y)]
+        w.path_width=w.human[0].shape[1] if self.exo else self.cfg['width']
 
     def collect(self, policy, std, steps, speed_weight):
         w = self.w
         na = len(std)
+        from p0r_auto import gate
+        gate()
         no = policy[0].shape[1]
         data = np.empty((steps,no+na+6),np.float32)
         noise = self.rng.standard_normal((steps,na)).astype(np.float32)
         episodes = []
-        totals = np.zeros(7)
+        totals = np.zeros(12)
+        timeouts = []
         for i in range(steps):
             if self.dynamic:
                 self.rho = capacity(w.k/HZ,30)
@@ -97,7 +114,7 @@ class Rollout:
             torque = w.hist@w.hist
             delta = w.hist-prev
             change = delta@delta
-            totals += (imitation,speed,effort,torque,change,limit,gap)
+            totals[:7] += (imitation,speed,effort,torque,change,limit,gap)
             reward = DT*(1.+speed_weight*speed+imitation-.01*effort
                          -.002*torque-.02*change-.25*min(limit,9.))
             if self.opt.p0:
@@ -108,9 +125,22 @@ class Rollout:
                     self.prev_y = y
                     reward -= DT*min(2.,self.opt.lateral*self.speed_y**2)
                 reward -= DT*(self.opt.load_cost-.01)*effort
+                ey=w.path_prev-self.line_y
+                cost=self.cfg['position']*min(4.,ey*ey)
+                pc=w.d.body('pelvis').xpos
+                self.travel.append((pc[0],pc[1]))
+                if len(self.travel)>51:self.travel.pop(0)
+                direction=(pc[1]-self.travel[0][1])/max(.45,pc[0]-self.travel[0][0])
+                bearing=self.cfg['heading']*min(.25,direction**2) if len(self.travel)>=51 else 0.
+                reward-=DT*(cost+bearing+(self.cfg['smooth']-.02)*change)
+                totals[7:]+=(DT*cost,DT*min(2.,self.opt.lateral*self.speed_y**2),DT*bearing,
+                             DT*self.opt.load_cost*effort,DT*self.cfg['smooth']*change)
             if fell:
                 reward -= .5
-            end = fell or w.k>=1500
+            end = fell or w.k>=self.max_ticks
+            if self.cfg['enabled'] and end and not fell:
+                final=w.device(self.rho if self.context else ()) if self.exo else w.obs()
+                timeouts.append((i,final.copy()))
             data[i,:no] = obs
             data[i,no:no+na] = action
             data[i,-6:] = (noise[i]@noise[i],reward,float(end),float(fell),w.k,w.out[8])
@@ -128,7 +158,7 @@ class Rollout:
         if self.dynamic:
             self.rho = capacity(w.k/HZ,30)
         nxt = w.device(self.rho if self.context else ()) if self.exo else w.obs()
-        return data,nxt,episodes,totals,len(self.pool)
+        return data,nxt,episodes,totals,len(self.pool),timeouts
 
     def validate(self, policy, idx, seconds, step=0):
         if self.opt.p0:
@@ -138,7 +168,7 @@ class Rollout:
             mode = opt.mode if self.exo else 'passive'
             ck = opt.out/f'{step:08d}.npz'
             r = p0.episode(('dev',idx,mode,opt.out/f'dev{step:08d}',opt.human if self.exo else ck,
-                            ck if self.exo else None,opt.input_speed,False))
+                            ck if self.exo else None,opt.input_speed,'screen' if self.cfg['enabled'] else False))
             return [float(r[k]) for k in ('seconds','speed','gap','hinge','motor','alt','fall',
                                           'passed','dy','per_s','old')]
         w = self.w

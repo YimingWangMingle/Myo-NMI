@@ -87,9 +87,16 @@ class Walker:
             mj.mj_forward(self.m,self.d)
         self.t0 = self.d.time
         self.x0 = self.d.qpos[self.x]
+        self.path_reset()
+
+    def path_reset(self):
+        self.line_y = self.path_prev = self.d.body('pelvis').xpos[1]
+        self.path_vy = 0.
+        self.path_width = 65
 
     def obs(self):
-        return self.h.observe(self.d,self.target)
+        from p0r_conf import dimension
+        return dimension(self, self.path_width)
 
     def device(self, rho=()):
         d = self.d
@@ -131,6 +138,9 @@ class Walker:
         step_fn = _full if trace is not None and trace.shape[1]==68 else _interval
         self.n = step_fn(*self.call,None if trace is None else trace.ctypes.data)
         self.k += 1
+        y = d.body('pelvis').xpos[1]
+        self.path_vy = .96*self.path_vy + .04*(y-self.path_prev)/DT
+        self.path_prev = y
         self.elapsed = d.time-self.t0
         self.fall = self.out[0]<.70
         if (not np.isfinite(self.out).all() or abs(self.elapsed-((self.k-1)*24+self.n)/1200)>1.e-7

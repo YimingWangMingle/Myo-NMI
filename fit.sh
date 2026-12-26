@@ -2,6 +2,7 @@
 set -euo pipefail
 s=$(cd "$(dirname "$0")" && pwd)
 : "${RUN:?}" "${DELIVERY:?}"
+if [[ $1 == --trial ]]; then exec python "$s/p0r_conf.py" train "$2"; fi
 mode=$1
 out="$RUN/$2"
 base=$3

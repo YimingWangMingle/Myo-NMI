@@ -13,6 +13,9 @@ from rollouts import worker
 from human import Stage2, DEFAULT
 
 
+import p0r_conf as cfg
+from p0r_auto import gate,dump
+
 def args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('mode',choices=['human','nominal','context'])
@@ -49,6 +52,7 @@ def args():
         p.error('bad rollout dimensions')
     a.lr = a.lr or (1.5e-5 if a.mode=='human' else 3e-5)
     a.std = a.std or (.5 if a.mode=='human' else .25)
+    a.path_cfg=cfg.checkpoint_config(a)
     return a
 
 
@@ -76,7 +80,7 @@ def run(opt,pipes):
     T.manual_seed(opt.seed)
     rng = np.random.default_rng(opt.seed)
     human = opt.mode=='human'
-    obs,act,h1,h2 = (65,26,256,128) if human else (4 if opt.mode=='nominal' else 6,2,128,64)
+    obs,act,h1,h2 = (opt.path_cfg['width'],26,256,128) if human else (4 if opt.mode=='nominal' else 6,2,128,64)
 
     def mlp(n,out):
         net = nn.Sequential(nn.Linear(n,h1),nn.Tanh(),nn.Linear(h1,h2),
@@ -87,7 +91,10 @@ def run(opt,pipes):
     with T.no_grad():
         if human:
             for p,src in zip(actor.parameters(),Stage2().params):
-                p.copy_(T.tensor(src))
+                v=T.tensor(src)
+                if p.shape!=v.shape:
+                    p.zero_();p[:,:v.shape[1]].copy_(v)
+                else:p.copy_(v)
             with ZipFile(DEFAULT) as z, ZipFile(BytesIO(z.read('policy.pth'))) as policy:
                 ls = np.frombuffer(policy.read('archive/data/0'),'<f4')[:26]
             std = (np.exp(ls)*opt.std).astype(np.float32)
@@ -119,13 +126,14 @@ def run(opt,pipes):
     if opt.resume:
         ck = T.load(opt.resume,weights_only=True,map_location='cpu')
         assert ck['mode']==opt.mode
-        actor.load_state_dict(ck['actor'])
-        critic.load_state_dict(ck['critic'])
-        pi_opt.load_state_dict(ck['pi_opt'])
-        vf_opt.load_state_dict(ck['vf_opt'])
-        step,update,best = ck['step'],ck['update'],ck['best']
-        rng.bit_generator.state = ck['rng']
-        T.set_rng_state(ck['torch_rng'])
+        restart=cfg.transfer(opt,ck,actor,critic,pi_opt,vf_opt,obs)
+        step,update=ck['step'],ck['update']
+        if restart:
+            best=ck['best']
+            rng.bit_generator.state=ck['rng']
+            T.set_rng_state(ck['torch_rng'])
+        else:
+            T.manual_seed(opt.seed)
         assert T.equal(ck['std'],s)
     out = opt.out
     out.mkdir(parents=True,exist_ok=True)
@@ -138,22 +146,29 @@ def run(opt,pipes):
     n0 = step
     offset = opt.origin_step if opt.p0 else 0
     next_save = offset+((step-offset)//opt.save+1)*opt.save
+    ndev=cfg.ndev() if opt.p0 else 6
     while step<opt.steps:
+        gate(5,True)
         weights = as_np(actor)
         sw = 2.5 if human and step<opt.switch else 5.
         for p in pipes:
             p.send(('train',(weights,std,opt.chunk,sw)))
-        data,nxt,ep,tot,sizes = zip(*(receive(p) for p in pipes))
+        data,nxt,ep,tot,sizes,timeouts = zip(*(receive(p) for p in pipes))
         b = T.from_numpy(np.stack(data))
         N,L,_ = b.shape
         step += N*L
         update += 1
         x,a = b[:,:,:obs],b[:,:,obs:obs+act]
         old_logp = -.5*b[:,:,-6]
-        rewards,ends = b[:,:,-5],b[:,:,-4]
+        rewards,ends = b[:,:,-5].clone(),b[:,:,-4]
         with T.no_grad():
             values = critic(x).squeeze(-1)
             last = critic(T.from_numpy(np.stack(nxt))).squeeze(-1)
+            # Time limits bootstrap from the pre-reset observation. Mask GAE across resets.
+            for worker,items in enumerate(timeouts):
+                for k,terminal in items:
+                    assert ends[worker,k] and not b[worker,k,-3]
+                    rewards[worker,k]+=.99*critic(T.as_tensor(terminal,dtype=T.float32)).item()
             adv = T.empty_like(values)
             carry = 0.
             for k in reversed(range(L)):
@@ -195,7 +210,7 @@ def run(opt,pipes):
                 count += 1
         eps = np.asarray(sum(ep,[]))
         stats = dict(step=step,updates=update,kl=round(kl,5),pi_batches=count,
-                     reward=float(rewards.mean()),value_loss=loss_v.item(),
+                     reward=float(b[:,:,-5].mean()),timeouts=sum(map(len,timeouts)),episode_rows=eps.tolist(),late_steps=int((b[:,:,-2]>1500).sum()),after60=int((b[:,:,-2]>3000).sum()),lr=pi_opt.param_groups[0]['lr'],value_loss=loss_v.item(),
                      terms=(np.sum(tot,axis=0)/(N*L)).round(5).tolist(),
                      pool=sum(sizes),completed=len(eps),speed_weight=sw,
                      train_mean=eps.mean(0).round(3).tolist() if eps.size else [],
@@ -205,9 +220,10 @@ def run(opt,pipes):
             weights = as_np(actor)
             if opt.p0:
                 export(actor,out/f'{step:08d}.npz')
+            gate(12,True)
             results = []
-            for i in range(0,6,N):
-                group = pipes[:min(N,6-i)]
+            for i in range(0,ndev,N):
+                group = pipes[:min(N,ndev-i)]
                 for j,p in enumerate(group):
                     p.send(('eval',(weights,i+j,opt.validate,step)))
                 results.extend(receive(p) for p in group)
@@ -219,6 +235,11 @@ def run(opt,pipes):
             if opt.p0:
                 ok = v[:,7].astype(bool)
                 score = float(1000*sum(ok)+10*sum(v[:,6]==0)-np.mean(abs(v[:,8])))
+            if opt.path_cfg['enabled']:
+                mode='passive' if human else opt.mode
+                records=cfg.quick(opt.out/f'dev{step:08d}',mode)
+                stats['screen']=cfg.summarize(records)
+                score=cfg.scalar(stats['screen'])
             stats.update(score=score,passed=int(ok.sum()))
             improved = score>best
             best = max(best,score)
@@ -238,7 +259,12 @@ def run(opt,pipes):
             print('dev',step,'s',v[:,0].round(2),'m/s',v[:,1].round(2),
                   'gap',v[:,2].round(1),'passed',int(ok.sum()),'sps',stats['sps'],flush=True)
             next_save = offset+((step-offset)//opt.save+1)*opt.save
-        print(json.dumps(stats),file=log)
+        print(json.dumps(stats,allow_nan=False),file=log)
+        if opt.path_cfg['enabled']:
+            dump(out/'progress.json',stats)
+            if 'screen' in stats:
+                dump(out/f'screen-{step:08d}.json',stats)
+                if (out/'PRUNE').exists():break
     print('finished',step,flush=True)
 
 
