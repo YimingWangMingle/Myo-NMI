@@ -1,0 +1,73 @@
+{
+  "base": "cb1801ccfead63ddaf126e690ba4c933b7d98ab3",
+  "seed_files": {
+    "blind.npz": "702b6a33feafebe29130df1bf8a09f4a5c1e275ced87e6c9fda1f8b3f85d2eb1",
+    "c1.lock": "2b544ef005612ce9b365bf6f530213a627a41e2857a5d47f04aaf1b71e4faa59",
+    "c1test.json": "accee78f82adad7b7eeb5eed585aa5574687b6761478a099dfdd448252c824b6",
+    "context.npz": "bac624b41525400bdcd6015b0b44fee90bd71fb4b12b05930978f414193a92f2",
+    "context.pt": "74eb61caffac1aaf7f27f6ae4e451f164f9d739858239f7618df7169d008fa75",
+    "generator.npz": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+    "human.npz": "e4d10d658891b9b6184cc191ada33dc99fec60b2f1bd7a698130ff1baf1be796",
+    "human.pt": "f02a8cb5cb97f2f22bdecf55d0da75d2ca27ba33bb89645f1bc7ac39ffcc5ced",
+    "nominal.npz": "e8848177dd33c80e5bc348c16935c5af18bdfa6ac7e0d0869ef80f2fdf3e89cc",
+    "nominal.pt": "3a9b095483283ed41fe5e9c281813f421a0414c2642fae1a6cb1b06c9f2d8e06",
+    "original-context.npz": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+    "original-context.pt": "c0a0d9488af850862676e982a161cf7669760d984fec07937ed3548a26d6c69a",
+    "p0.npz": "d6cf4b7ac51f7d4b3ade1774776daaf138537030fac0d3d10d3039839571b513",
+    "p0.pt": "8f464594b0518701b9ba956efb61cb0f8f66a06108b54b80ffbb9f79c0f1eee9",
+    "wide.npz": "fb713fdef6d8808e0c4c7d2eb41f0775ce5fd2ae05db85e160cb8c82fe288045"
+  },
+  "stop_epoch": 1798358400,
+  "phase_cut": "2026-12-27T15:38:00+08:00",
+  "host_limit": 8,
+  "human_seeds": [
+    6121,
+    6122,
+    6123,
+    6124,
+    6125,
+    6126,
+    6127,
+    6128,
+    6129,
+    6130,
+    6131,
+    6132,
+    6133,
+    6134,
+    6135,
+    6136
+  ],
+  "steps_per_block": 65536,
+  "robust_steps": 98304,
+  "residual_steps": 98304,
+  "device_seeds": [
+    7201,
+    7202,
+    7203
+  ],
+  "bank_seeds": {
+    "train": 26811,
+    "test": 26812,
+    "challenge": 26813
+  },
+  "train": [
+    100,
+    3000
+  ],
+  "dev": [
+    3100,
+    3550
+  ],
+  "test": [
+    3650,
+    4480
+  ],
+  "c1_bank_excluded": true,
+  "c1_normalization": 0.05,
+  "boot": 5601,
+  "bootstrap": 10000,
+  "required": 27,
+  "guard": 22,
+  "paired_min": 10
+}
