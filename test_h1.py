@@ -90,10 +90,23 @@ class Contract(unittest.TestCase):
         vbar=np.mean(np.diff(xy[:,0])/DT)
         expected=4.*DT*(.3*q+.7*np.exp(-5*(vbar-.9)**2))
         self.assertAlmostEqual(4.*DT*q+speed_adjustment(c,xy,vx),expected)
+    def test_training_sources(self):
+        from h1roll import startup_distribution
+        t=Training(initial(),0)
+        bank=t.bank['source']
+        p=startup_distribution(bank,t.ids,t.support,[])
+        np.testing.assert_allclose(p,1./96.)
+        actual=get(R/'smoke/8/proof.json')['post']['episode_rows']
+        history=[(int(e[5]),int(e[2] and e[0]<20.),float(e[11])) for e in actual if not e[9]]
+        p=startup_distribution(bank,t.ids,t.support,history)
+        self.assertAlmostEqual(p.sum(),1.)
+        self.assertTrue(np.all(p>=.2/96.))
+        with self.assertRaises(KeyError):
+            startup_distribution(bank,t.ids,t.support,[(-1,1,52.)])
     def test_weighted_smoke(self):
         model=PPO(initial(),8,R/'smoke/8/second.pt')
         try:
-            model.c.update(startup_weight=4.,long=.12)
+            model.c.update(startup_weight=4.,long=.12,startup_mix=.45)
             rec=model.update()
             self.assertEqual(rec['startup_weight'],4.)
             self.assertGreater(rec['actor_updates'],0)

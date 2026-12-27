@@ -53,6 +53,24 @@ def startup_cost(previous,gap,k,coef):
     def risk(g):return min(2.,(max(g-35.,0.)/15.)**2)
     return coef*(risk(gap)-risk(previous))
 
+def startup_distribution(bank,phase,support,history):
+    # All observations are from *completed training rollouts* in this PPO pool.
+    # Smooth per-source evidence with phase and support side. No evaluation rows.
+    ids={int(source):i for i,source in enumerate(bank)}
+    assert len(ids)==96
+    seen=np.zeros(96);risk=np.zeros(96)
+    for source,early,peak in history:
+        j=ids[int(source)]
+        seen[j]+=1
+        risk[j]+=max(float(early),min(1.,max(0.,(peak-41.)/9.)))
+    group=phase*4+support
+    n=np.bincount(group,weights=seen,minlength=24)
+    y=np.bincount(group,weights=risk,minlength=24)
+    prior=(y+1)/(n+4)
+    rate=(risk+2*prior[group])/(seen+2)
+    weights=.025+rate**2
+    return .2/len(ids)+.8*weights/weights.sum()
+
 class Training(Rollout):
     def __init__(self,cfg,rank):
         self.hazards=[];self.tail=[];self.recovered=False;self.events=[]
@@ -73,7 +91,10 @@ class Training(Rollout):
                 w.reset(state=state,history=hist);right,left=w.feet()
                 self.support.append(int(right)*2+int(left))
             self.support=np.asarray(self.support)
-        if self.cfg['early_weight']==0:
+        mix=self.cfg.get('startup_mix',0.)
+        assert 0.<=mix<=.65
+        focus=bool(mix and self.cfg.get('_train_history')) and self.rng.random()<mix
+        if self.cfg['early_weight']==0 and not focus:
             super().reset()
             self.foot=2*w.feet()[0]+w.feet()[1]
         else:
@@ -82,6 +103,8 @@ class Training(Rollout):
             weight=(self.foot_fails+1)/(self.foot_tries+2)
             p=prob[self.ids]*(1+self.cfg['early_weight']*weight[self.ids,self.support])
             p=.25/len(p)+.75*p/p.sum()
+            if focus:
+                p=startup_distribution(self.bank['source'],self.ids,self.support,self.cfg['_train_history'])
             i=int(self.rng.choice(len(p),p=p))
             self.bin=int(self.ids[i]);self.foot=int(self.support[i])
             self.start_id=int(self.bank['source'][i])
@@ -91,16 +114,17 @@ class Training(Rollout):
             self.line_y=self.prev_y=w.path_prev;self.speed_y=0.
             self.travel=[tuple(w.d.body('pelvis').xpos[:2])];w.path_width=self.cfg['width']
         w.out[:]=0.;w.fall=False;w.elapsed=0.;w.reason=0;w.n=0
-        self.recovered=False;self.tail=[];self.peak=0.;self.start_k=0
+        self.recovered=False;self.tail=[];self.peak=0.;self.start_k=0;self.gap2=0.
         self.last_right=w.feet()[0];self.stride_ref=None;self.stride_vy=0.
         assert self.line_y==w.line_y and w.target==1.25 and not w.hist.any()
     def physical(self):
         fields=('frame','max_ticks','bin','foot','start_id','prev_y','speed_y','line_y','travel',
-                'last_right','stride_ref','stride_vy','recovered','peak','start_k')
+                'last_right','stride_ref','stride_vy','recovered','peak','start_k','gap2')
         return dict(sim=snapshot(self.w,self.rng),worker={k:copy.deepcopy(getattr(self,k)) for k in fields})
     def reinstate(self,sp,resume):
         rng=copy.deepcopy(self.rng.bit_generator.state)
         restore(self.w,sp['sim'],self.rng)
+        self.gap2=None   # A legacy partial episode cannot supply an onset label.
         for k,v in sp['worker'].items():setattr(self,k,copy.deepcopy(v))
         if not resume:
             self.rng.bit_generator.state=rng
@@ -121,6 +145,7 @@ class Training(Rollout):
         w=self.w
         if w.out[3]!=0 or w.out[4]!=0 or w.hist.any():raise ArithmeticError('motor nonzero')
         onset=startup_cost(self.peak,gap,w.k,self.cfg.get('gap_onset',0.))
+        if self.gap2 is not None and w.k<=100:self.gap2=max(self.gap2,float(gap))
         self.peak=max(self.peak,gap);y=w.path_prev
         right=w.feet()[0]
         if right and not self.last_right:
@@ -142,7 +167,7 @@ class Training(Rollout):
         if fell and self.w.k>=1000 and not self.recovered:
             xs=[x for x in self.tail if 50<=self.w.k-x['sim']['attrs']['k']<=150]
             if xs:self.hazards=(self.hazards+[xs[len(xs)//2]])[-10:]
-        self.events.append((int(self.foot),int(self.recovered),int(self.start_k),self.peak))
+        self.events.append((int(self.foot),int(self.recovered),int(self.start_k),self.peak,self.gap2))
 
 def worker(pipe,cfg,rank):
     try:

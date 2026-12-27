@@ -89,7 +89,14 @@ class PPO:
         s=T.from_numpy(std)
         ns=[4096//self.n+int(i<4096%self.n) for i in range(self.n)]
         for g in self.pi.param_groups:g['lr']=c['lr']
-        data,nxt,eps,tot,sizes,timeouts=zip(*self.pool.map('collect',[(weights,std,k,c) for k in ns]))
+        history=self.aux.setdefault('train_onsets',[])
+        params=dict(c,_train_history=history) if c.get('startup_mix',0.) else c
+        data,nxt,eps,tot,sizes,timeouts=zip(*self.pool.map('collect',[(weights,std,k,params) for k in ns]))
+        for lane in eps:
+            for e in lane:
+                if not e[9] and not e[10] and e[12] is not None:
+                    history.append((int(e[5]),int(e[2] and e[0]<20.),float(e[12])))
+        del history[:-512]
         elapsed=time.monotonic()-tic
         b=T.from_numpy(np.concatenate(data))
         assert b.shape==(4096,obs+26+6) and T.isfinite(b).all()
@@ -151,5 +158,5 @@ class PPO:
             kl=kl,clip_fraction=clip,startup_steps=int(onset.sum()),startup_weight=factor,actor_updates=pi_count,critic_updates=vf_count,actor_total=counter(self.pi),
             critic_total=counter(self.vf),value_loss=float(lv.detach()),reward=float(b[:,-5].mean()),
             action_saturation=float((a.abs()>=1).float().mean()),terms=(np.sum(tot,axis=0)/4096).tolist(),
-            episode_rows=self.episodes,recovery_pool=sum(sizes),late=int((b[:,-2]>1000).sum()),
+            onset_pool=len(history),episode_rows=self.episodes,recovery_pool=sum(sizes),late=int((b[:,-2]>1000).sum()),
             after60=int((b[:,-2]>3000).sum()),timeouts=sum(map(len,timeouts)),lr=c['lr'],std=c['std'])
