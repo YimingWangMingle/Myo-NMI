@@ -1,0 +1,6 @@
+attempted,failed_generation,falls,full,generated,generator_controller,paired_full,paired_n,paired_pass,pass_count
+24,0,13,11,24,Old / C1,10,20,10,11
+24,0,2,22,24,No Exo / C1,19,20,0,0
+24,0,9,15,24,Old / Old,14,20,0,0
+24,4,9,11,20,C1 / Old,11,20,0,0
+24,4,16,4,20,C1 / C1,4,20,1,1

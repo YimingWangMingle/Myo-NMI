@@ -80,7 +80,7 @@ def failure(pool,t,start,count):
     for j,items in render_tasks(pool,[t],start,count,752,520):
         _,k,pix=items[0];status,tm,vals=readout(t,k)
         im,d=canvas('Myo-NMI    /    Unassisted fall     ·     Development replay',
-            'Normal capacity   /   Median-duration fall on the 24-start development bank   /   Original simulation clock',tm)
+            'Normal capacity   /   Median-duration fall on the 24-start development bank   /   Termination at %.2f s'%t['r']['seconds'],tm)
         im.paste(pix,(16,85));x=789
         put(d,x,96,'Passive exoskeleton',25,FG,True)
         put(d,x,143,'START %02d     /     '%t['r']['index']+status,21,BAD if status=='FALL' else GOLD,True)
@@ -88,7 +88,7 @@ def failure(pool,t,start,count):
         for m,(name,value) in enumerate(vals):
             put(d,x,250+m*49,name,19,SUB);put(d,x+176,250+m*49,value,20,FG,True)
         put(d,x,510,'Min height this step',18,SUB)
-        put(d,x+227,510,'%.3f m'%t['interval'][k-1,0],19,BAD if status=='FALL' else FG,True)
+        put(d,x+227,510,'%.6f m'%t['interval'][k-1,0],19,BAD if status=='FALL' else FG,True)
         put(d,x,555,'Fall threshold    < 0.70 m',19,SUB)
         d.rectangle((16,632,1264,637),fill='#263f54')
         d.rectangle((16,632,16+1248*tm/t['r']['seconds'],637),fill=BAD)
