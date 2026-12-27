@@ -26,6 +26,19 @@ class Contract(unittest.TestCase):
         cfg2,why=revise(h,cfg,'B',None,[])
         self.assertEqual(sum(cfg2[k]!=cfg[k] for k in cfg),1)
         self.assertEqual(cfg2['recovery'],.2)
+    def test_unsafe_windows(self):
+        import p0r_auto
+        safe=measure(get(R/'baseline/summary.json'))
+        cfg=initial('A')
+        history=[dict(config_hash=p0r_auto.fingerprint(cfg),score=dict(safe,bad=2,passed=19-i),sha='unit',
+            best=dict(score=safe),optimization=dict(pi_batches=6,kl=.017,saturation=.13)) for i in range(8)]
+        better=dict(safe,passed=20)
+        history[0]['score']=dict(better,bad=2)
+        other=dict(added=524288,window_best=dict(score=safe))
+        revised,event=revise(history,cfg,'A',other,[])
+        self.assertEqual([k for k in revised if revised[k]!=cfg.get(k)],['gap_gain'])
+        self.assertEqual(event['unsafe_last8'],8)
+        self.assertFalse(qualifies(history[-1]['score']))
     def test_history(self):
         t=Training(initial('B'),0);w=t.w
         self.assertEqual(len(w.obs()),69)

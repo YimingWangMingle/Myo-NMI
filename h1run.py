@@ -115,6 +115,10 @@ class Session:
             best=self.best,current=prev['score'],latest=prev['sha'],sps=prev.get('sps',0),
             since=self.start_at['at'],hardware=resources(),inputs=sha(R/'inputs.json'),
             decisions=len(self.history),discarded=self.burn,actual=self.added+self.burn,**extra)
+        if self.history:
+            best=max(self.history[-4:],key=lambda q:key(q['score']))
+            z['window_best']={k:best[k] for k in ('host','added','sha','score')}
+            z['last_change']=max((q['added'] for q in self.history if (q.get('decision') or {}).get('action')=='change'),default=0)
         dump(self.state,z)
     def stop(self,force=None):
         event=force or requested()

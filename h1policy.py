@@ -72,10 +72,13 @@ def revise(history,c,host,peer,changes):
     trend=progress(history[-8:-4],history[-4:])
     prev_best=max([r['score'] for r in history[:-4]],key=key)
     improved=any(key(r['score'])>key(prev_best) for r in history[-4:])
-    other=peer.get('best') if peer else None
-    better=(key(last['best']['score'])>key(other['score']) if other else False)
+    # Preserve the stronger *running* line, using the same safety-first ranking
+    # as the immutable all-time winner. A stale snapshot must not mask regressions.
+    current=max([q['score'] for q in history[-4:]],key=key)
+    other=(peer.get('window_best') or peer.get('best')) if peer else None
     explore=('B' if (n//4)%2==0 else 'A')
-    if other and key(last['best']['score'])!=key(other['score']):
+    if other and key(current)!=key(other['score']):
+        better=key(current)>key(other['score'])
         explore=('B' if host=='A' else 'A') if better else host
     # Classify the leading failure over a full four-node window. A single KL stop
     # close to the trust threshold is not evidence of optimizer collapse.
@@ -87,13 +90,20 @@ def revise(history,c,host,peer,changes):
     if scores['bad'] and not last['score']['bad']:why=dominant(dict(scores,bad=0),stats)
     event=dict(node=n,host=host,parent=last['sha'],prior=last['score'],reason=why,totals=scores,updates=stats,improved=improved,trend=trend,
                exploration=explore,window=n//4,peer=peer.get('added') if peer else None,action='hold')
+    unsafe=sum(q['score']['bad']>0 for q in history[-8:])
+    event.update(window_passed=current['passed'],window_bad=current['bad'],unsafe_last8=unsafe)
+    # Never promote trends from isolated weights to a change in the acceptance gate.
+    if unsafe==8 and why=='gap' and not improved:
+        event['note']='eight isolated snapshots: no admissible improvement in two windows'
+        if not other or not other['score']['bad']:explore=host
+        event['exploration']=explore
     if trend or improved or explore!=host:return dict(c),event
     # Change just one dimension of the continuation, never reinitialize its policy.
     plan={'early':[('early_weight',[4.,8.,2.,12.]),('survival',[.5,1.,1.8])],
        'late':[('recovery',[.20,.28,.15,.35]),('survival',[.5,1.2,2.])],
        'heading':[('stride_gain',[25.,60.,120.,200.]),('track_gain',[1.,3.,8.]),('heading',[10.,25.,50.])],
        'speed':[('speed_reward',[4.]),('pace_mix',[.7,1.]),('speed_reward',[6.,9.,12.])],
-       'gap':[('gap_gain',[.5,1.,2.,3.])],
+       'gap':[('gap_gain',[4.,8.,2.,12.])],
        'optim':[('lr',[2.5e-6,1.5e-6,1.e-6,3.5e-6]),('std',[.12,.18,.1,.21])]}
     attempts={r['config_hash'] for r in history}
     tests=plan[why]+plan['optim']+plan['heading']+plan['early']+plan['late']+plan['speed']
