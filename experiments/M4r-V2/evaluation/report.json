@@ -1,0 +1,12 @@
+{
+  "n": 30,
+  "model": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+  "completed": 15,
+  "falls": 15,
+  "passed": 15,
+  "strap_violations": 3,
+  "mean_seconds": 64.06549999994783,
+  "speed_all_mean": 0.8182412438495225,
+  "speed_completed_mean": 0.8301916874783556,
+  "speed_completed_sd": 0.009758985246622196
+}

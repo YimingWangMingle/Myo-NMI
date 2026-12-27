@@ -1,0 +1,13 @@
+{
+  "max_abs_error": {
+    "exo_in": 0.0,
+    "exo_out": 0.0,
+    "ctrl": 0.0,
+    "state": 0.0,
+    "substep": 0.0
+  },
+  "reset_count": 1,
+  "intervals": 4500,
+  "seconds": 89.99999999992421,
+  "distance_m": 74.519778935629
+}

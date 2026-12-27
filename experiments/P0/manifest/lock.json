@@ -1,0 +1,151 @@
+{
+  "files": {
+    "context.json": "c74cca5c78e987cb664b23d55ebb80f56d1ef022395a9f0b368ed8b4dcf62de9",
+    "context.npz": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+    "context.pt": "c0a0d9488af850862676e982a161cf7669760d984fec07937ed3548a26d6c69a",
+    "human.json": "2d77446036cb359260c39add3e6d17a70a30b1ca6d3c9a0b8d75d57346313cac",
+    "human.npz": "d6cf4b7ac51f7d4b3ade1774776daaf138537030fac0d3d10d3039839571b513",
+    "human.pt": "8f464594b0518701b9ba956efb61cb0f8f66a06108b54b80ffbb9f79c0f1eee9",
+    "nominal.json": "756280c53ad6872007900dc53de69195f1ebee94515dd6cac8ce757921181039",
+    "nominal.npz": "e8848177dd33c80e5bc348c16935c5af18bdfa6ac7e0d0869ef80f2fdf3e89cc",
+    "nominal.pt": "3a9b095483283ed41fe5e9c281813f421a0414c2642fae1a6cb1b06c9f2d8e06"
+  },
+  "heldout": "380b9a1ca4c022c13b538458b25063ff6eca960a21cc2952573a850f035cb41b",
+  "input_speed": 1.25,
+  "seed": 5601,
+  "normal": [
+    1,
+    1
+  ],
+  "dynamic": [
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      20,
+      1,
+      1
+    ],
+    [
+      50,
+      0.98,
+      0.95
+    ],
+    [
+      60,
+      0.98,
+      0.95
+    ],
+    [
+      90,
+      0.993,
+      0.9825
+    ]
+  ],
+  "split": {
+    "A": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "B": [
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ]
+  },
+  "conditions": [
+    "bare",
+    "passive",
+    "nominal",
+    "context",
+    "dynamic"
+  ],
+  "dev_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "source": {
+    "build.sh": "a03942b0336b88a25707ca27e0129d1f4292129513a52fa3ac641e2f1e9e632f",
+    "check_smat.py": "2336f805a9a708eccc61e9a6401d101e1eedee44dd21b6ff294c97973add52bb",
+    "demo.sh": "e04e4bbc6deb437325dbddb108c4c2175bc09ec9b8f27960f87f0de65f79f456",
+    "evaluate.py": "e639289727b9fe409c859bc6465eb4bdaa95d918b4c52007a57d505456663bf8",
+    "heldout.py": "0b0f6fc3c1c83fdcb63e295f9b4e16d456284e31aa995deffd3a05af9fb5d26a",
+    "interval.cc": "ce9809bd1dd8f9772a1f88a3ee5817148048e2e3a946af1575461db2c165a94c",
+    "pilot.sh": "6feee054fccb9e66fce759d82f28e74040b96fc3bad6912ac6d2d232bbb1a4d3",
+    "probe.py": "a3adf8558c6ee5ac73ef9a6042f66a1d7763855c8fbefe2963ec0f90e7791e57",
+    "rollouts.py": "ef08e85b27165c4b8c1cc9251036bd6213637ebebb9630325ab053ecdec67482",
+    "screen.py": "3da08a3340c4bd38e7e50d2154a5f5cd0a4bf411b0141030e7dc5b46587e8958",
+    "starts_bank.py": "4dd68d2f2856392f104476d92bad1ffeed8ab8fdfcec89668854c4d9442b7e42",
+    "test_contract.py": "8f0de7b56174398f8392d36dc3497c21d3b69df23fb6098d1caeb0a0ce6ffe1d",
+    "train.py": "36462757d7ec1fa45213c59a201098d453259b91a7c219554933c830b6b0563e",
+    "verify.py": "88dee83109fa309fb462e2046f40889eefde5c5deec7971a765e602c1eebf0ff",
+    "video.py": "148f6ba045a064ebf60b96fe8955c337129bc26f1fb15e7588c782adee0e8a0a",
+    "walker.py": "a232f6ad8f6fd046b3bd29b54db8bad9f96aa04b60fce78d8ff544de93e3938e",
+    "p0.py": "e02cc4f84c48d6ed5968e692f0f8b41157967e47fd544cbe74134c0ebb475e06",
+    "test_p0.py": "7085ce58002678450013f6107590b5800c314469a0fd3f82b97a8c7d3a8f443e",
+    "fit.sh": "6602c8a90b6067b1d71f7bb041f01500bcda9383a641eb6bbcf7e81ebc19f5aa",
+    "p0video.py": "eefc03ce6de4a4960170f4c2a43fe71a75ac11215d08ecf84bb7b6ed030b7cc9",
+    "derive.py": "db9c24b294944d04f9445ade500f586254602879b525d7934f9ca09a48d5f9d1",
+    "choose.py": "c6cabc2fe596785e08a097f2e8b3f39dfd33d9d040aed33a5c09aad54ebf3aa5",
+    "phase3.sh": "c03cadee62ece3d66a45f33b395c5a62662c5212cf521939bbefd59a13247a05",
+    "device2.sh": "ffb38f0ef08297c9d9fe5a9db559a5dd5f2de2e115aa7a49e755c3224279ed4c",
+    "report.py": "518028d213f38a0a3460357e348575382b6b325a309d3c807e386b76dfce8334",
+    "test_report.py": "64cddb6f84734fa62bfedb4d65db83fabdfc452e4d7cff224766402679a304b7",
+    "blind.sh": "a4d800931a0b0a7013bffc74c504fcdc62c12314f715a4896e41568dcc08fd8a",
+    "show.py": "803fc7982db8dfd9115d83100256d3f8b63209fd9b9e3830c63fd1f461151c03",
+    "plan_video.py": "d40a7ae4198d2de3dec1a4eb6ee5bfe35a61788ef53d3276f3569ee9e2971d57",
+    "mechanics.py": "7238824b5f98ba162def6645455f2e043da551893fe0d159a44b8fe1e714efc9"
+  },
+  "acceptance": {
+    "seconds": 90,
+    "speed": [
+      0.81,
+      0.99
+    ],
+    "lateral_m": 1,
+    "torque_Nm": 4,
+    "slew": 32,
+    "gap_mm": 50,
+    "hinge": 0,
+    "alternations": 4,
+    "required": 27,
+    "falls_height": 0.7
+  },
+  "comparison": {
+    "primary": "sum activation squared integrated per forward metre",
+    "match": 0.03,
+    "min_pairs": 10,
+    "bootstrap": 10000
+  }
+}

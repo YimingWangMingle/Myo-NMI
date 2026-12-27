@@ -1,0 +1,13 @@
+{
+  "csv_screen_pass": true,
+  "issues": [],
+  "n_intervals": 4500,
+  "seconds": 89.99999999992421,
+  "speed_m_s": 0.8279975437299084,
+  "distance_m": 74.519778935629,
+  "max_motor_Nm": 0.4056367874145508,
+  "max_command_rate_Nm_s": 1.1576756834983826,
+  "max_gap_mm": 41.98939227343566,
+  "activation_integral_per_m": 11.409748987439253,
+  "note": "CSV screen only. Verify physical transmission, motion, clock, original criteria and source video separately."
+}

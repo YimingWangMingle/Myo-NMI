@@ -1,0 +1,9 @@
+{
+  "failure_index": 1,
+  "failure_mode": "nominal",
+  "failure_origin": "selected",
+  "index": 2,
+  "method": 2,
+  "passed": true,
+  "rule": "development, strict then duration then preregistered method then index"
+}

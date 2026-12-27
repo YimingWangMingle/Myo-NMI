@@ -1,0 +1,35 @@
+{
+  "excerpt_decoded_frames_match": true,
+  "source": "abf7fc391cde5becd07bfab5ee348e1cf40b88cd34454a5e1eb46491d236f14d",
+  "full": {
+    "stream": {
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "90.000000",
+      "nb_frames": "2250"
+    },
+    "sha256": "bf6e7fe82e67e79701028c1eb393c4575e9a235cbe987ecf49fb1e0ef37be280"
+  },
+  "excerpt": {
+    "stream": {
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "30.000000",
+      "nb_frames": "750"
+    },
+    "sha256": "5413bb58482d9b15513ecbb6223a789ba9917da78c2e42e0ae0e681f8fbe4e29"
+  },
+  "source_intervals": [
+    0,
+    4500,
+    2
+  ],
+  "excerpt_intervals": [
+    1750,
+    3250,
+    2
+  ],
+  "fps": 25
+}

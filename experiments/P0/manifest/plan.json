@@ -1,0 +1,15 @@
+{
+  "rule": "longest actual run, none passed, ties by method then development index",
+  "method": 3,
+  "index": 0,
+  "passed": false,
+  "files": {
+    "old": "B/baseline/context-00",
+    "chosen/bare": "A/show/bare-00",
+    "chosen/passive": "A/show/passive-00",
+    "chosen/nominal": "A/show/nominal-00",
+    "chosen/context": "B/show/context-00",
+    "fail": "B/baseline/context-00"
+  },
+  "failure_rule": "first fall in selected then original, Context, Nominal, Passive, bare, ascending index"
+}

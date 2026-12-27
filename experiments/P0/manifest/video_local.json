@@ -1,0 +1,71 @@
+{
+  "videos": {
+    "01_longest_90s_not_qualified.mp4": {
+      "sha256": "d2f7cd0a8ab82216c27948363aa495551e0e195c30d25b7224e16e9350e5e2fc",
+      "frames": 2250,
+      "fps": 25,
+      "seconds": 90.0,
+      "size": [
+        1280,
+        720
+      ],
+      "timestamps_contiguous": true,
+      "unique_decoded_frames": 2250,
+      "full_decode_ok": true
+    },
+    "02_meeting_30s.mp4": {
+      "sha256": "744ff4ebb2a730e1f2ac45f62ebfb22eb3a8f82005479f409880658300e9b437",
+      "frames": 750,
+      "fps": 25,
+      "seconds": 30.0,
+      "size": [
+        1280,
+        720
+      ],
+      "timestamps_contiguous": true,
+      "unique_decoded_frames": 750,
+      "full_decode_ok": true
+    },
+    "03_comparison.mp4": {
+      "sha256": "9a2c32352111c1adecd605ca39c4a1ec45c22a94807922ee13b1f339bd83d125",
+      "frames": 2250,
+      "fps": 25,
+      "seconds": 90.0,
+      "size": [
+        1280,
+        720
+      ],
+      "timestamps_contiguous": true,
+      "unique_decoded_frames": 2250,
+      "full_decode_ok": true
+    },
+    "04_before_after.mp4": {
+      "sha256": "c0f792c337d4978ad4b729d2c533ba0d68c01fa40cd2ea11bc35a5be9736eff7",
+      "frames": 2250,
+      "fps": 25,
+      "seconds": 90.0,
+      "size": [
+        1280,
+        720
+      ],
+      "timestamps_contiguous": true,
+      "unique_decoded_frames": 2250,
+      "full_decode_ok": true
+    },
+    "05_failure.mp4": {
+      "sha256": "268bfc9c548c7c575b6263e068f12970b312f4f709ad0f7ecdbeeb11d99180e6",
+      "frames": 250,
+      "fps": 25,
+      "seconds": 10.0,
+      "size": [
+        1280,
+        720
+      ],
+      "timestamps_contiguous": true,
+      "unique_decoded_frames": 250,
+      "full_decode_ok": true
+    }
+  },
+  "excerpt_match_all_750_frames": true,
+  "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers"
+}

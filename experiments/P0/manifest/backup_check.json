@@ -1,0 +1,49 @@
+{
+  "runs/A/MAC.sha256": {
+    "files": 912,
+    "errors": []
+  },
+  "runs/A/manifest/code.sha256": {
+    "files": 30,
+    "errors": []
+  },
+  "runs/A/manifest/input.sha256": {
+    "files": 9,
+    "errors": []
+  },
+  "runs/B/MAC.sha256": {
+    "files": 811,
+    "errors": []
+  },
+  "runs/B/manifest/code.sha256": {
+    "files": 30,
+    "errors": []
+  },
+  "runs/B/manifest/input.sha256": {
+    "files": 9,
+    "errors": []
+  },
+  "inputs/M4r-V2/SHA256SUMS": {
+    "files": 24,
+    "errors": []
+  },
+  "inputs/M4r_Lite/SHA256SUMS": {
+    "files": 62,
+    "errors": []
+  },
+  "manifest/REPORT.sha256": {
+    "files": 24,
+    "errors": []
+  },
+  "manifest/MOVIES.sha256": {
+    "files": 35,
+    "errors": []
+  },
+  "locked_sources": 30,
+  "locked_model_files": 9,
+  "heldout_trace_sha256": 150,
+  "fall_windows": 39,
+  "all_links_valid": true,
+  "pre_replay_sha256": "abf7fc391cde5becd07bfab5ee348e1cf40b88cd34454a5e1eb46491d236f14d",
+  "spot_trace_sha256": "48e52e853335195f373336cbf4148cca1c3afc1c92fc87d570eef752aa6211c0"
+}

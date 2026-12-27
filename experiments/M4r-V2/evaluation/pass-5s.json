@@ -1,0 +1,62 @@
+{
+  "seconds": 5.000000000000782,
+  "speed_m_s": 0.8447949897987369,
+  "distance_m": 4.223974948994345,
+  "n_intervals": 250,
+  "max_motor_Nm": 0.40340927243232727,
+  "max_gap_mm": 38.848667816309586,
+  "source": {
+    "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+    "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+    "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+    "index": 1,
+    "horizon": 5
+  },
+  "origin": {
+    "split": "dev",
+    "frame": 3160,
+    "tick": 116,
+    "phase": 0.9615384615384616,
+    "input_speed": 1.25
+  },
+  "fall": false,
+  "reset_count": 1,
+  "completed": true,
+  "physics_steps": 6000,
+  "min_pelvis_m": 0.858370097468284,
+  "max_hinge_excess_rad": 0.0,
+  "max_abs_slide_m_RL": [
+    0.008677001304660656,
+    0.007601916286648793
+  ],
+  "peak_gap_mm_RL": [
+    38.848667816309586,
+    28.613139812337355
+  ],
+  "gap_exceed_s": 0.0,
+  "mean_activation_sq_sum": 9.472165502126305,
+  "motor_positive_J": 1.3975970119906753,
+  "motor_negative_J": -1.262414627828894,
+  "rms_motor_Nm_RL": [
+    0.3322024387933245,
+    0.08490008180645756
+  ],
+  "min_capacity_LR": [
+    1.0,
+    1.0
+  ],
+  "alternate_contacts": 10,
+  "foot_strikes_RL": [
+    10,
+    5
+  ],
+  "interventions": {
+    "clip": 0,
+    "ramp": 50,
+    "limit": 0,
+    "slew": 0
+  },
+  "trace_sha256": "92f333fb7d9057453f6b72fd93d73edb0ccf6a97a015519e2bbf01d23aa509d7",
+  "csv_sha256": "98a97b6b820a39d251dcb69abd16ce53a9972874f2d8dad0037712682c073324",
+  "pass": true
+}

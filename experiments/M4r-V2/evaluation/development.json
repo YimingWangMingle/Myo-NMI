@@ -1,0 +1,735 @@
+[
+  {
+    "csv_screen_pass": false,
+    "issues": [
+      {
+        "k": 1119,
+        "error": "step mismatch"
+      },
+      {
+        "k": 1119,
+        "error": "simulator clock mismatch"
+      },
+      {
+        "k": 1119,
+        "error": "fall"
+      },
+      {
+        "k": 1120,
+        "error": "incomplete duration"
+      }
+    ],
+    "n_intervals": 1120,
+    "seconds": 22.38166666665358,
+    "speed_m_s": 0.8796391187655446,
+    "distance_m": 19.68778954315932,
+    "max_motor_Nm": 0.40872347354888916,
+    "max_command_rate_Nm_s": 1.2837916612625122,
+    "max_gap_mm": 42.2097956680977,
+    "activation_integral_per_m": 10.870660163496227,
+    "note": "CSV screen only. Verify physical transmission, motion, clock, original criteria and source video separately.",
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 0,
+      "horizon": 30
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3453,
+      "tick": 46,
+      "phase": 0.01818181818181818,
+      "input_speed": 1.25
+    },
+    "fall": true,
+    "reset_count": 1,
+    "completed": false,
+    "physics_steps": 26858,
+    "min_pelvis_m": 0.6998201996359982,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.009428607260330325,
+      0.008271025456873235
+    ],
+    "peak_gap_mm_RL": [
+      42.2097956680977,
+      32.56949689146498
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.553897170055903,
+    "motor_positive_J": 6.367976638077982,
+    "motor_negative_J": -6.478096689263399,
+    "rms_motor_Nm_RL": [
+      0.3515984209129544,
+      0.09006784252912818
+    ],
+    "min_capacity_LR": [
+      0.98,
+      0.95
+    ],
+    "alternate_contacts": 44,
+    "foot_strikes_RL": [
+      39,
+      27
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "8f0d1406106c347ba67e0217381b4d4d13be7307cd16cbbe217a583134edb87d",
+    "csv_sha256": "e7d0faaf6447629da5a31ad9ba8282fbdd8064802399e37d279a35f385d28bed",
+    "pass": false
+  },
+  {
+    "seconds": 5.0000000000005045,
+    "speed_m_s": 0.8625996727383598,
+    "distance_m": 4.312998363692234,
+    "n_intervals": 250,
+    "max_motor_Nm": 0.40639787912368774,
+    "max_gap_mm": 37.76628236065203,
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 0,
+      "horizon": 5
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3453,
+      "tick": 46,
+      "phase": 0.01818181818181818,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 6000,
+    "min_pelvis_m": 0.8553871769386392,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.008784253299573925,
+      0.008271025456873235
+    ],
+    "peak_gap_mm_RL": [
+      37.76628236065203,
+      30.08860453869161
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.547332031256753,
+    "motor_positive_J": 1.3866143952218946,
+    "motor_negative_J": -1.2684705177833968,
+    "rms_motor_Nm_RL": [
+      0.3316769092339583,
+      0.08478178638498358
+    ],
+    "min_capacity_LR": [
+      1.0,
+      1.0
+    ],
+    "alternate_contacts": 8,
+    "foot_strikes_RL": [
+      6,
+      6
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "ebb6281dde88e3e0fdc3e9ff409b516bd7dce84078b56ec0b4ec1756c4f0304b",
+    "csv_sha256": "ed1ba059e25b74a566018b53ac0eeb779d60984b79f68bb34f556f53b3142026",
+    "pass": true
+  },
+  {
+    "csv_screen_pass": true,
+    "issues": [],
+    "n_intervals": 1500,
+    "seconds": 29.99999999997877,
+    "speed_m_s": 0.8192996515158212,
+    "distance_m": 24.57898954545724,
+    "max_motor_Nm": 0.4037776589393616,
+    "max_command_rate_Nm_s": 1.0613828897476196,
+    "max_gap_mm": 42.96169705117997,
+    "activation_integral_per_m": 11.550916836352304,
+    "note": "CSV screen only. Verify physical transmission, motion, clock, original criteria and source video separately.",
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 1,
+      "horizon": 30
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3160,
+      "tick": 116,
+      "phase": 0.9615384615384616,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 36000,
+    "min_pelvis_m": 0.8518687213107615,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.009227031235645536,
+      0.007852798052049524
+    ],
+    "peak_gap_mm_RL": [
+      42.96169705117997,
+      30.721912661149926
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.463662138704962,
+    "motor_positive_J": 8.541746252904606,
+    "motor_negative_J": -8.541468243233922,
+    "rms_motor_Nm_RL": [
+      0.3537803033495174,
+      0.09054933373423595
+    ],
+    "min_capacity_LR": [
+      0.98,
+      0.95
+    ],
+    "alternate_contacts": 58,
+    "foot_strikes_RL": [
+      47,
+      31
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "cd9e0dcbb526701c185ed29d9be9658f72f12f5597803d8f1d83ae60cd64db76",
+    "csv_sha256": "8aace314fbf3669f8bc503e1239fbd4b9ecd7f0d4600d7310a60e431e2fb193a",
+    "pass": true
+  },
+  {
+    "seconds": 5.000000000000782,
+    "speed_m_s": 0.8447949897987369,
+    "distance_m": 4.223974948994345,
+    "n_intervals": 250,
+    "max_motor_Nm": 0.40340927243232727,
+    "max_gap_mm": 38.848667816309586,
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 1,
+      "horizon": 5
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3160,
+      "tick": 116,
+      "phase": 0.9615384615384616,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 6000,
+    "min_pelvis_m": 0.858370097468284,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.008677001304660656,
+      0.007601916286648793
+    ],
+    "peak_gap_mm_RL": [
+      38.848667816309586,
+      28.613139812337355
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.472165502126305,
+    "motor_positive_J": 1.3975970119906753,
+    "motor_negative_J": -1.262414627828894,
+    "rms_motor_Nm_RL": [
+      0.3322024387933245,
+      0.08490008180645756
+    ],
+    "min_capacity_LR": [
+      1.0,
+      1.0
+    ],
+    "alternate_contacts": 10,
+    "foot_strikes_RL": [
+      10,
+      5
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "92f333fb7d9057453f6b72fd93d73edb0ccf6a97a015519e2bbf01d23aa509d7",
+    "csv_sha256": "98a97b6b820a39d251dcb69abd16ce53a9972874f2d8dad0037712682c073324",
+    "pass": true
+  },
+  {
+    "csv_screen_pass": true,
+    "issues": [],
+    "n_intervals": 4500,
+    "seconds": 89.99999999992421,
+    "speed_m_s": 0.8279975437299084,
+    "distance_m": 74.519778935629,
+    "max_motor_Nm": 0.4056367874145508,
+    "max_command_rate_Nm_s": 1.1576756834983826,
+    "max_gap_mm": 41.98939227343566,
+    "activation_integral_per_m": 11.409748987439253,
+    "note": "CSV screen only. Verify physical transmission, motion, clock, original criteria and source video separately.",
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 1,
+      "horizon": 90
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3160,
+      "tick": 116,
+      "phase": 0.9615384615384616,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 108000,
+    "min_pelvis_m": 0.8563327423673959,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.009363230516810057,
+      0.007904712117389901
+    ],
+    "peak_gap_mm_RL": [
+      41.98939227343566,
+      30.582165734809003
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.447244136166555,
+    "motor_positive_J": 25.98819238125494,
+    "motor_negative_J": -26.025278405350715,
+    "rms_motor_Nm_RL": [
+      0.3565547811656591,
+      0.09132869364832236
+    ],
+    "min_capacity_LR": [
+      0.98,
+      0.95
+    ],
+    "alternate_contacts": 174,
+    "foot_strikes_RL": [
+      125,
+      98
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "abf7fc391cde5becd07bfab5ee348e1cf40b88cd34454a5e1eb46491d236f14d",
+    "csv_sha256": "4560f01ea52ab83aee27d84fa31e0765ab105757439cca91871699861f4cf437",
+    "pass": true
+  },
+  {
+    "seconds": 5.00000000000076,
+    "speed_m_s": 0.7966960580688505,
+    "distance_m": 3.983480290344858,
+    "n_intervals": 250,
+    "max_motor_Nm": 0.40260034799575806,
+    "max_gap_mm": 38.83339114886674,
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 2,
+      "horizon": 5
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3210,
+      "tick": 96,
+      "phase": 0.48,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 6000,
+    "min_pelvis_m": 0.8651230241685472,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.008767197009232983,
+      0.007353043700316335
+    ],
+    "peak_gap_mm_RL": [
+      38.83339114886674,
+      27.616222121601073
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.43626732393946,
+    "motor_positive_J": 1.2666017046083484,
+    "motor_negative_J": -1.2999790256883592,
+    "rms_motor_Nm_RL": [
+      0.33179600881155896,
+      0.08540738313565574
+    ],
+    "min_capacity_LR": [
+      1.0,
+      1.0
+    ],
+    "alternate_contacts": 9,
+    "foot_strikes_RL": [
+      9,
+      7
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "f7a2b2e9d2ace06566e51f7b61f85c77f5f94f1a276ea8804e07df27f28e654e",
+    "csv_sha256": "48970368b13f9ce01e6dbb94174260c90bd9f5071dee9db3a05f2b8ae90a9c4c",
+    "pass": false
+  },
+  {
+    "seconds": 5.000000000000627,
+    "speed_m_s": 0.7610705539221471,
+    "distance_m": 3.8053527696112126,
+    "n_intervals": 250,
+    "max_motor_Nm": 0.4021298587322235,
+    "max_gap_mm": 39.8115370323564,
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 3,
+      "horizon": 5
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3316,
+      "tick": 71,
+      "phase": 0.0,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 6000,
+    "min_pelvis_m": 0.8592514635130478,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.008975035930072196,
+      0.007104179287468168
+    ],
+    "peak_gap_mm_RL": [
+      39.8115370323564,
+      30.46275646900241
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.460519200897267,
+    "motor_positive_J": 1.3984946207361264,
+    "motor_negative_J": -1.2545456266880501,
+    "rms_motor_Nm_RL": [
+      0.3328803946601713,
+      0.08499716083268004
+    ],
+    "min_capacity_LR": [
+      1.0,
+      1.0
+    ],
+    "alternate_contacts": 9,
+    "foot_strikes_RL": [
+      6,
+      6
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "dfd2345cb4dac51accee40f39fd61cc86ce4b7b0da1f3091f7be76e2432a3c1e",
+    "csv_sha256": "21f24d772e19db5c03e3e9ea055d6fecbe1bdf2e333ee92ec3c9f2df87cf736e",
+    "pass": false
+  },
+  {
+    "seconds": 5.000000000000638,
+    "speed_m_s": 0.7568375735682514,
+    "distance_m": 3.78418786784174,
+    "n_intervals": 250,
+    "max_motor_Nm": 0.39582476019859314,
+    "max_gap_mm": 42.7475260836005,
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 4,
+      "horizon": 5
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3277,
+      "tick": 73,
+      "phase": 0.29411764705882354,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 6000,
+    "min_pelvis_m": 0.8604397320614439,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.009452488745825455,
+      0.007774735533301568
+    ],
+    "peak_gap_mm_RL": [
+      42.7475260836005,
+      32.151125141637266
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.365543982584331,
+    "motor_positive_J": 1.288667601981902,
+    "motor_negative_J": -1.3010287003002041,
+    "rms_motor_Nm_RL": [
+      0.332876521652408,
+      0.08462329931670984
+    ],
+    "min_capacity_LR": [
+      1.0,
+      1.0
+    ],
+    "alternate_contacts": 11,
+    "foot_strikes_RL": [
+      9,
+      8
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "5ac70fd997037e0fdadc18ccb81f40abeb1ae5049dca75c4e6160919697dfe03",
+    "csv_sha256": "e3213d11bcaba91a710fd8071a875b2282375bdd7b1daa6c46986f351e607e06",
+    "pass": false
+  },
+  {
+    "csv_screen_pass": true,
+    "issues": [],
+    "n_intervals": 1500,
+    "seconds": 29.999999999979767,
+    "speed_m_s": 0.8177948347822134,
+    "distance_m": 24.533845043449855,
+    "max_motor_Nm": 0.40515005588531494,
+    "max_command_rate_Nm_s": 1.1653244495391846,
+    "max_gap_mm": 43.138914240241746,
+    "activation_integral_per_m": 11.534796187534957,
+    "note": "CSV screen only. Verify physical transmission, motion, clock, original criteria and source video separately.",
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 5,
+      "horizon": 30
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3353,
+      "tick": 59,
+      "phase": 0.391304347826087,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 36000,
+    "min_pelvis_m": 0.8557693616565275,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.009025328523623892,
+      0.0077670271549520565
+    ],
+    "peak_gap_mm_RL": [
+      43.138914240241746,
+      36.36247459765607
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.433096742425315,
+    "motor_positive_J": 8.474186970051356,
+    "motor_negative_J": -8.558286573840562,
+    "rms_motor_Nm_RL": [
+      0.3535617694441965,
+      0.09063861903394176
+    ],
+    "min_capacity_LR": [
+      0.98,
+      0.95
+    ],
+    "alternate_contacts": 57,
+    "foot_strikes_RL": [
+      47,
+      31
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "06a6769d3d6e4309c2404046041871fbf7e63fba917135cc5acf97dbafa8fc59",
+    "csv_sha256": "47f9cbe0786125c8c461d2b701504c214971f62f4c07358442bbde5984f42e53",
+    "pass": true
+  },
+  {
+    "seconds": 5.000000000000563,
+    "speed_m_s": 0.8624516552136111,
+    "distance_m": 4.312258276068541,
+    "n_intervals": 250,
+    "max_motor_Nm": 0.39870500564575195,
+    "max_gap_mm": 41.56751041723882,
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 5,
+      "horizon": 5
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3353,
+      "tick": 59,
+      "phase": 0.391304347826087,
+      "input_speed": 1.25
+    },
+    "fall": false,
+    "reset_count": 1,
+    "completed": true,
+    "physics_steps": 6000,
+    "min_pelvis_m": 0.8583651853408029,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.00900963361718477,
+      0.007460068951898632
+    ],
+    "peak_gap_mm_RL": [
+      41.56751041723882,
+      36.36247459765607
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.472552919282471,
+    "motor_positive_J": 1.2543128824585557,
+    "motor_negative_J": -1.3494483738244676,
+    "rms_motor_Nm_RL": [
+      0.3309341532493706,
+      0.08463226497381902
+    ],
+    "min_capacity_LR": [
+      1.0,
+      1.0
+    ],
+    "alternate_contacts": 10,
+    "foot_strikes_RL": [
+      8,
+      7
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "c8a69b1342c184d7b7a5a4a08164d3aee5d0df5c7a90f4fcbfc4360bb0505a5a",
+    "csv_sha256": "dbf25493c1cce4899ce7ee44d703cdb6252bff0e1922da61ff35dc2eb948e2df",
+    "pass": true
+  },
+  {
+    "csv_screen_pass": false,
+    "issues": [
+      {
+        "k": 3322,
+        "error": "fall"
+      },
+      {
+        "k": 3323,
+        "error": "incomplete duration"
+      }
+    ],
+    "n_intervals": 3323,
+    "seconds": 66.45999999994662,
+    "speed_m_s": 0.8365282642568183,
+    "distance_m": 55.595668442463484,
+    "max_motor_Nm": 0.4062836170196533,
+    "max_command_rate_Nm_s": 1.2505725026130676,
+    "max_gap_mm": 44.94286830655967,
+    "activation_integral_per_m": 11.325908206512468,
+    "note": "CSV screen only. Verify physical transmission, motion, clock, original criteria and source video separately.",
+    "source": {
+      "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+      "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+      "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+      "index": 5,
+      "horizon": 90
+    },
+    "origin": {
+      "split": "dev",
+      "frame": 3353,
+      "tick": 59,
+      "phase": 0.391304347826087,
+      "input_speed": 1.25
+    },
+    "fall": true,
+    "reset_count": 1,
+    "completed": false,
+    "physics_steps": 79752,
+    "min_pelvis_m": 0.6993991645829721,
+    "max_hinge_excess_rad": 0.0,
+    "max_abs_slide_m_RL": [
+      0.011385108219801918,
+      0.008012799529474856
+    ],
+    "peak_gap_mm_RL": [
+      44.94286830655967,
+      36.36247459765607
+    ],
+    "gap_exceed_s": 0.0,
+    "mean_activation_sq_sum": 9.4744423331183,
+    "motor_positive_J": 19.10867474468496,
+    "motor_negative_J": -19.32594495842192,
+    "rms_motor_Nm_RL": [
+      0.3558019949384749,
+      0.09112306922784583
+    ],
+    "min_capacity_LR": [
+      0.98,
+      0.95
+    ],
+    "alternate_contacts": 130,
+    "foot_strikes_RL": [
+      92,
+      80
+    ],
+    "interventions": {
+      "clip": 0,
+      "ramp": 50,
+      "limit": 0,
+      "slew": 0
+    },
+    "trace_sha256": "25e49a0de697e261017e241b90837f0b66d663afcab340558afaf75a8fb42fff",
+    "csv_sha256": "8bd1fb74a0e4f38df97fbaec045bb805af7c62c9ca9bd326373cd8653d5585a4",
+    "pass": false
+  }
+]

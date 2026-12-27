@@ -1,0 +1,67 @@
+{
+  "csv_screen_pass": true,
+  "issues": [],
+  "n_intervals": 1500,
+  "seconds": 29.99999999997877,
+  "speed_m_s": 0.8192996515158212,
+  "distance_m": 24.57898954545724,
+  "max_motor_Nm": 0.4037776589393616,
+  "max_command_rate_Nm_s": 1.0613828897476196,
+  "max_gap_mm": 42.96169705117997,
+  "activation_integral_per_m": 11.550916836352304,
+  "note": "CSV screen only. Verify physical transmission, motion, clock, original criteria and source video separately.",
+  "source": {
+    "human": "fc0077fb473bd83fffbb79412832dc5222129773e5d814881ce013a8e51e8da9",
+    "exo": "0f574a59c0556d66ee8733504d6e2ef13120814e62719b452dd6bf69cac3370b",
+    "bank": "765d92195ec32831c641a38263ca8ea2803f190786f2c4d589bb646f3ea30022",
+    "index": 1,
+    "horizon": 30
+  },
+  "origin": {
+    "split": "dev",
+    "frame": 3160,
+    "tick": 116,
+    "phase": 0.9615384615384616,
+    "input_speed": 1.25
+  },
+  "fall": false,
+  "reset_count": 1,
+  "completed": true,
+  "physics_steps": 36000,
+  "min_pelvis_m": 0.8518687213107615,
+  "max_hinge_excess_rad": 0.0,
+  "max_abs_slide_m_RL": [
+    0.009227031235645536,
+    0.007852798052049524
+  ],
+  "peak_gap_mm_RL": [
+    42.96169705117997,
+    30.721912661149926
+  ],
+  "gap_exceed_s": 0.0,
+  "mean_activation_sq_sum": 9.463662138704962,
+  "motor_positive_J": 8.541746252904606,
+  "motor_negative_J": -8.541468243233922,
+  "rms_motor_Nm_RL": [
+    0.3537803033495174,
+    0.09054933373423595
+  ],
+  "min_capacity_LR": [
+    0.98,
+    0.95
+  ],
+  "alternate_contacts": 58,
+  "foot_strikes_RL": [
+    47,
+    31
+  ],
+  "interventions": {
+    "clip": 0,
+    "ramp": 50,
+    "limit": 0,
+    "slew": 0
+  },
+  "trace_sha256": "cd9e0dcbb526701c185ed29d9be9658f72f12f5597803d8f1d83ae60cd64db76",
+  "csv_sha256": "8aace314fbf3669f8bc503e1239fbd4b9ecd7f0d4600d7310a60e431e2fb193a",
+  "pass": true
+}
