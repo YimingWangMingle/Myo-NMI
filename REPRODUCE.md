@@ -1,3 +1,62 @@
+# H1 · 正常肌力、被动 Hippo 的连续 Human PPO
+
+本分支从 C2 的 `b34df7db08b860d4ce2f53695600ceaf2d00095d` 派生。只训练人体的 26 路控制。保留人体内部条件 1.25，验收目标为 0.90 m/s。预训练来源、仿真资源、起步库和录像均保存在授权私有工作区。以下为开发集实验，未开启独立正式评估。
+
+## 数据和入口
+
+分别在两台 Linux CPU 机器建立独立的 H1 工作目录，下面的命令都从该目录运行。将此分支代码置于 `src/`。复用已验证的 C2 环境，令 `C1_BASE_ENV` 指向已有仿真环境脚本，提供解释器、M4R_LITE 和 DELIVERY。依赖和物理资产准备见 [C2_REPRODUCE.md](C2_REPRODUCE.md)。此外需要 tmux、flock、rsync、FFmpeg、ffprobe、OSMesa 和 Pillow。预置文件如下。
+
+- `seed/human.pt`、`seed/human.npz`、`seed/physics.json` 来自相同 C1 种子与 C2 物理指纹。
+- `results/starts/train.npz`、`train.json`、`wide.npz` 来自原始 C2 起步库。训练只使用 96 个训练来源。原有 dev 仅用于冒烟。无需复制封存测试集。
+- `H=A` 使用 67 维输入。B 机设 `H=B`，使用 69 维输入。两线起始动作与 66 维 C1 等价。B 增加世界坐标过去 1 秒的行进方向及历史有效位。历史不足时两列均为 0。
+
+```bash
+umask 077
+export H=A
+source src/h1env.sh
+python -u src/h1prep.py >logs/baseline.log 2>&1
+python -u src/h1smoke.py >logs/smoke.log 2>&1
+python -u src/h1media.py preview </dev/null >logs/preview.log 2>&1
+python -u src/test_h1.py >logs/preflight.log 2>&1
+python -u src/test_h1ops.py
+bash src/h1.sh start
+bash src/h1.sh status
+```
+
+预检确认双方 inputs.json 文件哈希一致，C1 在原始 wide 上严格通过 11/24、跌倒 13 次、严重违规 0。冒烟用独立进程池分别做 6 和 8 worker 的 4096 步更新、保存、中断、恢复和再更新。验证网络、Adam 计数、模拟器状态、推理导出和评估隔离。两机均选中 8×512，训练进程及线性代数库限制单线程。训练不渲染。预览仅抽取原始状态。单元测试中的模拟门槛数据不进入结果。
+
+## 连续过程和人工控制
+
+每次采集 4096 个新控制步，batch 为 512。初始学习率 5e-6，探索倍率 0.15，位置、侧向、方向和速度项权重为 1.2、25、1.2、2.5。时域为 8/25/90 秒，90 秒占 80%。两个进程分别保留模型、优化器、随机流、相位采样和物理状态。每 16384 步落盘，每 65536 步评估全部 24 例。继承 151552 步单列。首次比较节点为每线 524288 新步，无隐式停机期限。
+
+```bash
+bash src/h1.sh pause
+bash src/h1.sh resume
+bash src/h1.sh status
+bash src/h1.sh archive
+```
+
+人工停止用 `bash src/h1.sh stop`。停止后仅按明确指示恢复。已确认的结果阻止后续启动。授权机器使用 `bash src/h1.sh reboot-hook` 安装仅针对该任务的重启恢复，使用 `bash src/h1.sh disarm` 移除。相同异常连续发生两次会保留日志并等待诊断。先修复再 resume。每次恢复核对哈希及 worker 数量。不要从不可信来源加载含 worker 状态的训练文件。
+
+- `results/current.json` 负责续训，`best_wide.json` 按原 C2 顺序选模，`last_safe.json` 记录经过评估且无严重违规的恢复点。正常退步仍从当前策略续训。
+- `status.json`、`progress.jsonl`、`wide_episodes.csv`、`changes.jsonl`、`rounds/*/paired.csv` 分别记录当前阶段、历次评估、逐起点结果、调参依据和配对变化。可用 `python src/h1diagnose.py rounds/000000065536` 核对方向、分侧响应、跨步速度和绑带峰值时刻。
+- 仅真值 24 例全部完成评估后计算门槛。每例一次初始化，4500 个 50 Hz 控制步，物理频率 1200 Hz，连续 90 秒，无跌倒，骨盆高度至少 0.70 m，均速 0.81–0.99 m/s，至少 4 次交替触地，绝对终点侧移至多 1 m，绑带峰值至多 50 mm，满足原限位及执行约束。另核对逐物理步两电机实际力矩为零、肌力恒定和数值有限性。严重违规沿用 `p0r_conf.hard`。跌倒案例的绑带超限仍单独记录。
+
+## 中继和复核
+
+Mac 工作目录下使用 `src/` 和受限的 `ops/`。在仅本人可读的 `ops/connections.json` 中将 A 和 B 映射到现有 SSH 命令参数数组，最后一项为主机别名。复用已认证连接，启用严格主机密钥校验和批处理模式。固定使用各 SSH 用户主目录下的 h1 子目录。中继与备份分别在持久会话中运行。
+
+```bash
+python3 -B -u src/h1bridge.py relay
+python3 -B -u src/h1archive.py batches
+```
+
+中继同步状态并由 A 汇总。离线时两个调度器仍能独立训练、选模及冻结候选。严格通过至少 22/24 且严重违规为 0 时，源机冻结权重，中继向对机传输推理文件与来源摘要，校验后触发 `bash src/h1.sh verify`。对机在安全边界保存后重新加载，独立跑完相同 24 个来源，核对起点、步数、逐例结果和关键浮点指标。仅复核一致且同样过门槛才广播停止。差异留档排查。复核使用同一开发集。
+
+入选后从对应评估目录准备 `results/selected/`，执行 `bash src/h1.sh render` 生成会议素材，`bash src/h1.sh archive` 生成私有快照。Mac 上运行 `python3 -B -u src/h1archive.py final A B` 完整校验两机 SHA256SUMS。热备仅对已复制且元数据未变化的文件使用校验缓存。录像不使用补走或循环。以下为原有 P0 说明，与上面的 H1 流程相互独立。
+
+---
+
 # P0 CPU stability and load evaluation
 
 P0 extends the reconstructed moving-start baseline at commit

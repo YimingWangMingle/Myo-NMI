@@ -29,7 +29,7 @@ def init(w,h,z,i):
     assert w.obs()[64]==1.25 and w.reset_count==1
 def snapshot(w,rng):
     meta=['t0','x0','line_y','path_prev','path_vy','path_width','target','k','reset_count','elapsed','fall','n','reason']
-    return dict(state=w.save().copy(),attrs={key:getattr(w,key) for key in meta if hasattr(w,key)},
+    return dict(state=w.save().copy(),attrs={key:copy.deepcopy(getattr(w,key)) for key in meta+['course'] if hasattr(w,key)},
       rho=np.asarray(w.scale.ratios())[:,0],hist=w.hist.copy(),out=w.out.copy(),
       observation=w.obs().copy(),sensor=w.d.sensordata.copy(),time=float(w.d.time),act=w.d.act.copy(),
       rng=copy.deepcopy(rng.bit_generator.state),python=random.getstate(),numpy=np.random.get_state())
@@ -38,7 +38,7 @@ def restore(w,sp,rng):
     mj.mj_resetData(w.m,w.d)
     mj.mj_setState(w.m,w.d,sp['state'],STATE)
     mj.mj_forward(w.m,w.d)
-    for key,v in sp['attrs'].items():setattr(w,key,v)
+    for key,v in sp['attrs'].items():setattr(w,key,copy.deepcopy(v))
     w.hist[:]=sp['hist'];w.out[:]=sp['out']
     rng.bit_generator.state=copy.deepcopy(sp['rng'])
     random.setstate(sp['python']);np.random.set_state(sp['numpy'])

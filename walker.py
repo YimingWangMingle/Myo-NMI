@@ -93,6 +93,7 @@ class Walker:
         self.line_y = self.path_prev = self.d.body('pelvis').xpos[1]
         self.path_vy = 0.
         self.path_width = 65
+        self.course = [tuple(self.d.body('pelvis').xpos[:2])]
 
     def obs(self):
         from p0r_conf import dimension
@@ -141,6 +142,9 @@ class Walker:
         y = d.body('pelvis').xpos[1]
         self.path_vy = .96*self.path_vy + .04*(y-self.path_prev)/DT
         self.path_prev = y
+        if self.path_width==69:
+            self.course.append((float(d.body('pelvis').xpos[0]),float(y)))
+            if len(self.course)>51: self.course.pop(0)
         self.elapsed = d.time-self.t0
         self.fall = self.out[0]<.70
         if (not np.isfinite(self.out).all() or abs(self.elapsed-((self.k-1)*24+self.n)/1200)>1.e-7

@@ -1,0 +1,82 @@
+import os,sys,unittest,numpy as np,tempfile
+from pathlib import Path
+import h1run as run
+from h1policy import qualifies,select,next_action,revise,measure
+from h1roll import Training,initial,R,H,S,N,get,dump,path,sha,actor,resources
+from h1ppo import PPO,load_local
+from h1prep import check
+from walker import forward
+class Contract(unittest.TestCase):
+    def test_decision(self):
+        row=measure(get(R/'baseline/summary.json'))
+        self.assertEqual((row['passed'],row['falls'],row['bad']),(11,13,0))
+        a=dict(row,passed=21,completed=22);b=dict(a,passed=22)
+        self.assertFalse(qualifies(a));self.assertTrue(qualifies(b));self.assertFalse(qualifies(dict(b,bad=1)))
+        qa=dict(score=b,host='A');qb=dict(score=b,host='B')
+        self.assertEqual(next_action(qa,None),'waiting')
+        self.assertEqual(next_action(qb,qa),'receive');self.assertEqual(next_action(qa,qb),'waiting')
+        self.assertEqual(next_action(qa,qb,stop=True),'stop')
+        self.assertEqual(next_action(qb,qa,pending=True),'verify')
+        self.assertEqual(select([qa,dict(qb,score=dict(b,passed=23))])['host'],'B')
+        self.assertEqual(next_action(dict(host='A',score=a),None),'train')
+        cfg=initial('B')
+        import p0r_auto
+        h=[dict(score=row,sha='test',best=dict(score=row),optimization=dict(pi_batches=42,kl=.002,saturation=0.),
+                config_hash=p0r_auto.fingerprint(cfg)) for _ in range(8)]
+        cfg2,why=revise(h,cfg,'B',None,[])
+        self.assertEqual(sum(cfg2[k]!=cfg[k] for k in cfg),1)
+        self.assertEqual(cfg2['recovery'],.2)
+    def test_history(self):
+        t=Training(initial('B'),0);w=t.w
+        self.assertEqual(len(w.obs()),69)
+        self.assertEqual(tuple(w.obs()[-2:]),(0.,0.))
+        q=actor(S/'human.npz')
+        for k in range(50):
+            if w.step(raw=forward(q,w.obs()[:66])):break
+            if k<49:self.assertFalse(w.obs()[-1])
+        self.assertEqual(len(w.course),51)
+        x0,y0=w.course[0];x,y=w.course[-1]
+        self.assertAlmostEqual(float(w.obs()[-2]),np.arctan2(y-y0,max(x-x0,.45)),6)
+        self.assertEqual(w.obs()[-1],1.)
+        t.prev_y=w.path_prev;t.travel=w.course.copy()
+        sp=t.physical()
+        def go():
+            res=[]
+            for _ in range(12):
+                done=w.step(raw=forward(q,w.obs()[:66]))
+                res.append(np.r_[w.save(),w.obs(),w.out,w.hist])
+                if done:break
+            return res
+        a=go();t.reinstate(sp,False);np.testing.assert_array_equal(a,go())
+        self.assertEqual(w.line_y,t.line_y)
+        for i in (1.,-1.):
+            w.course=[(0.,0.)]*50+[(.9,i*.1)]
+            self.assertEqual(np.sign(w.obs()[-2]),i)
+    def test_stop(self):
+        with tempfile.TemporaryDirectory(dir=R/'smoke') as folder:
+            tmp=Path(folder);old=(run.R,run.CP)
+            session=run.Session()
+            session.m=PPO(initial(),8,R/'smoke/8/second.pt')
+            try:
+                run.R=tmp;run.CP=tmp/'checkpoints'
+                session.added=session.m.added;session.state=tmp/'status.json'
+                (tmp/'inputs.json').symlink_to(R/'inputs.json')
+                (tmp/'STOP').touch()
+                self.assertEqual(run.requested(tmp),'stopped')
+                self.assertTrue(session.stop(run.requested(tmp)))
+                self.assertIsNone(session.m)
+                self.assertEqual(load_local(run.current())['added'],8192)
+            finally:
+                if session.m:session.m.close()
+                run.R,run.CP=old
+    def test_offline_and_render(self):
+        self.assertFalse(os.getenv('P0R_ACTIVE'))
+        self.assertFalse((R/'starts/test.npz').exists())
+        self.assertEqual(len(list((R/'previews').glob('*/video_manifest.json')))>0,True)
+        self.assertEqual(get(R/'throughput.json')['workers'],max((6,8),key=lambda i:get(R/'throughput.json')['timing'][str(i)]))
+if __name__=='__main__':
+    check()
+    suite=unittest.defaultTestLoader.loadTestsFromTestCase(Contract)
+    res=unittest.TextTestRunner(verbosity=1).run(suite)
+    if not res.wasSuccessful():sys.exit(1)
+    dump(R/'preflight.ok',dict(inputs=sha(R/'inputs.json'),tests=res.testsRun,host=H))

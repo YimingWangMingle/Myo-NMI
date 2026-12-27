@@ -236,6 +236,14 @@ def episode(args):
     np.testing.assert_allclose(mat[:,0]-w.t0,np.arange(len(mat))/1200,atol=1e-7,rtol=0)
     np.testing.assert_allclose(t['a2'],(mat[:,42:]**2).sum(1),atol=1e-10)
     r=compute(t,active,bare,w.reset_count)
+    if os.environ.get('H1_ACTIVE'):
+        assert split in ('dev','wide') and mode=='passive' and speed==1.25
+        assert t['human_out'].shape==(len(hist),26) and np.isfinite(mat).all()
+        assert (mat[:,4:6]==0).all() and not t['cmd'].any() and not t['ctrl'][:,w.motors].any()
+        assert (t['capacity']==1).all() and w.reset_count==1
+        assert abs(r['seconds']-r['steps']/1200)<1.e-6
+        if r['completed']:assert r['steps']==108000 and len(hist)==4500
+        r.update(checked_torque_substeps=len(mat),peak_actual_torque=0.,finite=True)
     r.update(sig,source=int(z['source'][i]),tick=int(z['tick'][i]),phase=float(z['phase'][i]),
              stride_fraction=float(z['fraction'][i]),weight_N=w.h.mg,wall=time.monotonic()-t0,
              start_sha=hashlib.sha256(z['state'][i].tobytes()).hexdigest())
@@ -256,7 +264,14 @@ def episode(args):
                 np.testing.assert_allclose(u,t['raw'][active_rows]*4,rtol=0,atol=2e-6)
                 r.update(delta_rms=amp(u-4*forward(pi,ctrl)),motor_rms=amp(t['cmd'][active_rows]),
                          changed_n=int(active_rows.sum()))
-    if save=='screen':
+    if save=='h1':
+        trace=path/'trace.npz'
+        arrays={k:t[k] for k in ('time','pose','feet','state','human_in','human_out','steps','cmd','interval','ctrl','loads')}
+        arrays.update(act=mat[np.cumsum(t['steps'])-1,42:].astype('f4'),
+                      force=mat[np.cumsum(t['steps'])-1,16:42].astype('f4'))
+        np.savez_compressed(trace,**arrays)
+        r.update(trace_sha=digest(trace),sample_hz=50)
+    elif save=='screen':
         # A full time series at every control interval. Substep aggregates retain the P0 cost.
         trace=path/'control.npz'
         kw={k:t[k] for k in ('pose','time','feet','steps','cmd','human_out','raw')}
@@ -264,7 +279,7 @@ def episode(args):
         np.savez_compressed(trace,**kw)
         r['control_sha']=sha(trace)
         save=False
-    if save or r['fall']:
+    if save!='h1' and (save or r['fall']):
         tail=0 if save else max(0,len(hist)-101)
         at=int(t['steps'][:tail].sum())
         arrays={k:v[tail:] for k,v in t.items() if k!='a2'}

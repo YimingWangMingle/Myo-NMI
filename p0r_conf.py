@@ -11,9 +11,19 @@ def configured():
 def dimension(w,width):
     raw=w.h.observe(w.d,w.target)
     if width==65:return raw
-    assert width in (66,67)
+    assert width in (66,67,69)
     ey=w.d.body('pelvis').xpos[1]-w.line_y
-    return np.r_[raw,np.asarray([np.tanh(ey)] + ([np.tanh(4*w.path_vy)] if width==67 else []),dtype=np.float32)].astype(np.float32)
+    extra=[np.tanh(ey)]
+    if width>=67:extra.append(np.tanh(4*w.path_vy))
+    if width==69:
+        valid=len(w.course)==51
+        theta=0.
+        if valid:
+            x,y=w.course[-1]
+            x0,y0=w.course[0]
+            theta=np.arctan2(y-y0,max(x-x0,.45))
+        extra.extend([theta,float(valid)])
+    return np.concatenate((raw,np.asarray(extra,dtype=np.float32))).astype(np.float32,copy=False)
 def version():
     return fingerprint({f.name:sha(f) for f in BASE.iterdir() if f.name in (
         'train.py','walker.py','rollouts.py','p0.py','interval.cc','p0r_conf.py','fit.sh','choose.py')})
@@ -45,7 +55,7 @@ def checkpoint_config(opt):
     c=configured()
     if not os.environ.get('P0R_CONFIG'):
         return dict(c,width=65,horizon=30,position=0.,bank_ratio=.7 if opt.moving_bank else 0.,enabled=False)
-    assert c['mode']==opt.mode and c['width'] in (65,66,67) and c['input_speed']==opt.input_speed
+    assert c['mode']==opt.mode and c['width'] in (65,66,67,69) and c['input_speed']==opt.input_speed
     assert c['base_step']+c['budget']==opt.steps and c['step_save']==opt.save
     assert opt.switch==c['switch'] and opt.lr==c['lr'] and opt.seed==c['seed']
     assert opt.load_cost==c['load_cost'] and opt.lateral==c['lateral'] and c['horizon'] in (30,60,90)
@@ -55,7 +65,7 @@ def load_net(net,state,width):
     import torch as T
     old=state['0.weight'].shape[1]
     if width>old:
-        assert 65<=old<width<=67
+        assert 65<=old<width and width in (66,67,69)
         params={k:v.clone() for k,v in state.items()}
         params['0.weight']=T.nn.functional.pad(state['0.weight'],(0,width-old))
         net.load_state_dict(params)

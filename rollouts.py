@@ -168,6 +168,8 @@ class Rollout:
                 reward-=DT*(cost+bearing+(self.cfg['smooth']-.02)*change)
                 totals[7:]+=(DT*cost,DT*min(2.,self.opt.lateral*self.speed_y**2),DT*bearing,
                              DT*self.opt.load_cost*effort,DT*self.cfg['smooth']*change)
+            if self.cfg.get('h1'):
+                reward += self.augmentation(fell, gap)
             if fell:
                 reward -= .5
             end = fell or w.k>=self.max_ticks
@@ -186,6 +188,7 @@ class Rollout:
                     self.pool.append((state,phase))
                     self.pool = self.pool[-20:]
             if end:
+                if self.cfg.get('h1'): self.finish_episode(fell)
                 if self.cfg.get('c2human'):
                     self.phase_tried[self.bin]+=1
                     self.phase_bad[self.bin]+=int(fell)
