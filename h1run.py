@@ -89,6 +89,7 @@ def diagnose(rows,history,updates):
     dump(R/'reviews'/('%012d.json'%row['added']),v);dump(R/'review.json',v)
 def metrics(updates):
     result={k:float(np.mean([v[k] for v in updates])) for k in ['kl','clip_fraction','value_loss','reward','action_saturation','actor_updates']}
+    result['startup_steps']=sum(v.get('startup_steps',0) for v in updates)
     result.update(saturation=result.pop('action_saturation'),pi_batches=result.pop('actor_updates'),
         actor_total=updates[-1]['actor_total'],critic_total=updates[-1]['critic_total'],
         recovery_pool=updates[-1]['recovery_pool'],after60=sum(v['after60'] for v in updates))

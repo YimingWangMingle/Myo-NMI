@@ -103,12 +103,16 @@ def revise(history,c,host,peer,changes):
        'late':[('recovery',[.20,.28,.15,.35]),('survival',[.5,1.2,2.])],
        'heading':[('stride_gain',[25.,60.,120.,200.]),('track_gain',[1.,3.,8.]),('heading',[10.,25.,50.])],
        'speed':[('speed_reward',[4.]),('pace_mix',[.7,1.]),('speed_reward',[6.,9.,12.])],
-       'gap':[('gap_gain',[4.,8.]),('gap_onset',[1.5,3.]),('long',[.25,.12]),('gap_gain',[12.,2.])],
+       'gap':[('gap_gain',[4.,8.]),('gap_onset',[1.5]),('long',[.12]),('gap_onset',[3.]),
+              ('startup_weight',[4.,8.]),('gap_gain',[12.,2.]),('long',[.25])],
        'optim':[('lr',[2.5e-6,1.5e-6,1.e-6,3.5e-6]),('std',[.12,.18,.1,.21])]}
     attempts={r['config_hash'] for r in history}
+    tried={(r['decision']['field'],r['decision']['new']) for r in history
+        if (r.get('decision') or {}).get('action')=='change' and r['decision']['reason']==why}
     tests=plan[why]+plan['optim']+plan['heading']+plan['early']+plan['late']+plan['speed']
     for field,values in tests:
         for value in values:
+            if (field,value) in tried:continue
             proposal=dict(c,**{field:value})
             if value==c.get(field,0.) or fingerprint(proposal) in attempts:continue
             event.update(action='change',field=field,old=c.get(field,0.),new=value,hash=fingerprint(proposal))

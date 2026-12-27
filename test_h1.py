@@ -90,6 +90,17 @@ class Contract(unittest.TestCase):
         vbar=np.mean(np.diff(xy[:,0])/DT)
         expected=4.*DT*(.3*q+.7*np.exp(-5*(vbar-.9)**2))
         self.assertAlmostEqual(4.*DT*q+speed_adjustment(c,xy,vx),expected)
+    def test_weighted_smoke(self):
+        model=PPO(initial(),8,R/'smoke/8/second.pt')
+        try:
+            model.c.update(startup_weight=4.,long=.12)
+            rec=model.update()
+            self.assertEqual(rec['startup_weight'],4.)
+            self.assertGreater(rec['actor_updates'],0)
+            self.assertEqual(rec['added'],12288)
+            self.assertGreaterEqual(rec['startup_steps'],0)
+            self.assertTrue(np.isfinite(rec['value_loss']))
+        finally:model.close()
     def test_review(self):
         # Real cached rows and real PPO cost vectors must serialize after a stall.
         rows=get(R/'baseline/summary.json')

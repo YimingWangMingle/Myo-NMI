@@ -115,6 +115,13 @@ class PPO:
                     v=float(V[t]);A[t]=carry
                 off+=length
             returns=adv+values;adv=(adv-adv.mean())/(adv.std()+1.e-8)
+        # The first two seconds can be rare in long training runs. If activated,
+        # weight the original on-policy PPO surrogate once. Never reuse old data.
+        onset=(b[:,-2]<=100)
+        factor=float(c.get('startup_weight',1.))
+        assert 1.<=factor<=8.
+        emphasis=1.+(factor-1.)*onset.float()
+        emphasis/=emphasis.mean()
         stopped=False;pi_count=0;vf_count=0;kl=clip=0.
         for epoch in range(c['epochs']):
             perm=self.rng.permutation(4096)
@@ -133,7 +140,7 @@ class PPO:
                 clip=float(((ratio-1).abs()>.2).float().mean())
                 if not math.isfinite(kl):raise FloatingPointError('nonfinite KL')
                 if kl>.015:stopped=True;continue
-                loss=-T.minimum(adv[ix]*ratio,adv[ix]*ratio.clamp(.8,1.2)).mean()
+                loss=-(emphasis[ix]*T.minimum(adv[ix]*ratio,adv[ix]*ratio.clamp(.8,1.2))).mean()
                 self.pi.zero_grad(set_to_none=True);loss.backward()
                 nn.utils.clip_grad_norm_(self.actor.parameters(),.5,error_if_nonfinite=True)
                 self.pi.step();pi_count+=1
@@ -141,7 +148,7 @@ class PPO:
             raise FloatingPointError('nonfinite network')
         self.added+=4096;self.updates+=1;self.episodes=sum(eps,[])
         return dict(added=self.added,inherited=self.base,update=self.updates,seconds=time.monotonic()-tic,collect_s=elapsed,
-            kl=kl,clip_fraction=clip,actor_updates=pi_count,critic_updates=vf_count,actor_total=counter(self.pi),
+            kl=kl,clip_fraction=clip,startup_steps=int(onset.sum()),startup_weight=factor,actor_updates=pi_count,critic_updates=vf_count,actor_total=counter(self.pi),
             critic_total=counter(self.vf),value_loss=float(lv.detach()),reward=float(b[:,-5].mean()),
             action_saturation=float((a.abs()>=1).float().mean()),terms=(np.sum(tot,axis=0)/4096).tolist(),
             episode_rows=self.episodes,recovery_pool=sum(sizes),late=int((b[:,-2]>1000).sum()),
