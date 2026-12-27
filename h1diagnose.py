@@ -9,6 +9,10 @@ def median(x):
 def summary(folder):
     rows=read(folder/'summary.json')
     assert sorted(q['index'] for q in rows)==list(range(24))
+    with np.load(R/'starts/wide.npz') as z:
+        ticks=z['tick'];starts=z['start'];period=z['end']-starts
+        assert all(z['source'][r['index']]==r['source'] for r in rows)
+    phase_bias=[];phase_abs=[];right_period=[];stride_speed=[];same_tick=[]
     byside={-1:[],1:[]};stance=[];gaps=[];cadence=[[],[]];stride=[];errors=[];segments=[]
     for r in rows:
         f=folder/('passive-%02d'%r['index'])/'trace.npz'
@@ -31,7 +35,23 @@ def summary(folder):
                 sign=int(np.sign(dy[i]))
                 byside[sign].append(float(sign*(dy[i+50]-dy[i])))
         for foot in (0,1):
-            k=np.where(np.diff(fe[:,foot])>0)[0]+2
+            # Match starts_bank's four unloaded samples and 18-tick refractory interval.
+            k=[];unloaded=0
+            for tick,on in enumerate(fe[:,foot],1):
+                if not on:
+                    unloaded+=1;continue
+                if unloaded>=4 and (not k or tick-k[-1]>=18):k.append(tick)
+                unloaded=0
+            k=np.asarray(k,dtype=int)
+            if foot==0 and len(k)>=2:
+                i=r['index']
+                length=np.diff(k)
+                step_phase=((ticks[i]-starts[i]+k)/period[i]+.5)%1.-.5
+                phase_bias.append(float(step_phase[0]))
+                phase_abs.extend(abs(step_phase[:5]))
+                right_period.append(float(np.median(length)-period[i])/50)
+                stride_speed.append(float(np.median(np.diff(p[k,0])*50/length)))
+                same_tick.append(float(period[i]/50))
             valid=(np.diff(k)>=20)&(np.diff(k)<=100)
             dt=np.diff(k)[valid]/50
             cadence[foot].extend(dt)
@@ -41,6 +61,8 @@ def summary(folder):
         if r['fall']:stance.append((int(r['stride_fraction']*6),int(2*fe[0,0]+fe[0,1]),float(r['seconds'])))
         segments.append([float(dy[min(n,s*50)]) if s*50<=n else None for s in (5,20,60,90)])
     s=dict(at=stamp(),weight=rows[0]['human'],target_feature=1.25,goal=.90,
+        right_first_bias=median(phase_bias),right_abs_phase5=median(phase_abs),
+        source_stride_s=median(same_tick),right_period_delta_s=median(right_period),vx_stride=median(stride_speed),
         heading_error_max=max(errors,default=None),stance_at_start_falls=stance,
         median_dy=[median([q[i] for q in segments if q[i] is not None]) for i in range(4)],
         # Positive values indicate further outward movement on that side.

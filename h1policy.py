@@ -54,7 +54,7 @@ def next_action(local,other,pending=False,stop=False):
     return 'receive'
 def dominant(s,opt):
     if s['bad']:return 'gap'
-    if opt['pi_batches']<6 or opt['kl']>.08 or opt['saturation']>.52:return 'optim'
+    if opt['pi_batches']<2 or opt['kl']>.08 or opt['saturation']>.52:return 'optim'
     counts={'early':s['early']+s['fall5_20'],'late':s['fall20_90'],'heading':s['drift'],'speed':s['outside_speed']}
     return max(counts,key=counts.get)
 def progress(prev,now):
@@ -77,8 +77,15 @@ def revise(history,c,host,peer,changes):
     explore=('B' if (n//4)%2==0 else 'A')
     if other and key(last['best']['score'])!=key(other['score']):
         explore=('B' if host=='A' else 'A') if better else host
-    why=dominant(last['score'],last['optimization'])
-    event=dict(node=n,host=host,parent=last['sha'],prior=last['score'],reason=why,improved=improved,trend=trend,
+    # Classify the leading failure over a full four-node window. A single KL stop
+    # close to the trust threshold is not evidence of optimizer collapse.
+    group=history[-4:]
+    scores={k:sum(q['score'][k] for q in group) for k in
+        ('bad','early','fall5_20','fall20_90','drift','outside_speed')}
+    stats={k:float(np.mean([q['optimization'][k] for q in group])) for k in ('pi_batches','kl','saturation')}
+    why=dominant(scores,stats)
+    if scores['bad'] and not last['score']['bad']:why=dominant(dict(scores,bad=0),stats)
+    event=dict(node=n,host=host,parent=last['sha'],prior=last['score'],reason=why,totals=scores,updates=stats,improved=improved,trend=trend,
                exploration=explore,window=n//4,peer=peer.get('added') if peer else None,action='hold')
     if trend or improved or explore!=host:return dict(c),event
     # Change just one dimension of the continuation, never reinitialize its policy.

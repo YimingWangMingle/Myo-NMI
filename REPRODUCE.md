@@ -53,7 +53,7 @@ python3 -B -u src/h1archive.py batches
 
 中继同步状态并由 A 汇总。离线时两个调度器仍能独立训练、选模及冻结候选。严格通过至少 22/24 且严重违规为 0 时，源机冻结权重，中继向对机传输推理文件与来源摘要，校验后触发 `bash src/h1.sh verify`。对机在安全边界保存后重新加载，独立跑完相同 24 个来源，核对起点、步数、逐例结果和关键浮点指标。仅复核一致且同样过门槛才广播停止。差异留档排查。复核使用同一开发集。
 
-入选后从对应评估目录准备 `results/selected/`，执行 `bash src/h1.sh render` 生成会议素材，`bash src/h1.sh archive` 生成私有快照。Mac 上运行 `python3 -B -u src/h1archive.py final A B` 完整校验两机 SHA256SUMS。热备仅对已复制且元数据未变化的文件使用校验缓存。录像不使用补走或循环。以下为原有 P0 说明，与上面的 H1 流程相互独立。
+在协调端运行 `python3 -B -u src/h1finish.py watch`，复核成立后才会启动选模、图表、渲染和双机归档。也可在确认后直接运行 `python3 -B -u src/h1finish.py`。脚本先将复核机的最终记录同步至入选机的 `results/other/`。入选后从对应评估目录准备 `results/selected/`，执行 `bash src/h1.sh render` 生成会议素材，`bash src/h1.sh archive` 生成私有快照。Mac 上运行 `python3 -B -u src/h1archive.py final A B` 完整校验两机 SHA256SUMS。热备仅对已复制且元数据未变化的文件使用校验缓存。录像不使用补走或循环。以下为原有 P0 说明，与上面的 H1 流程相互独立。
 
 ---
 

@@ -82,7 +82,7 @@ def diagnose(rows,history,updates):
             early=sum(v['fall'] and v['seconds']<20 for v in z),drift=sum(v['completed'] and v['abs_dy']>1 for v in z)))
     row=history[-1]
     v=dict(node=len(history),at=iso(),host=H,phase=phase,optimization=row['optimization'],
-        window=[dict(added=q['added'],passed=q['score']['passed'],late=q['score']['fall20_90'],
+        signals=row.get('signals'),window=[dict(added=q['added'],passed=q['score']['passed'],late=q['score']['fall20_90'],
           survived60=q['score']['survived60'],drift=q['score']['med'],positive=q['score']['positive'],
           negative=q['score']['negative'],speed=q['score']['speed'],gap=q['score']['peak_gap']) for q in history[-8:]],
         rolling_term_mean=np.mean([u['terms'] for u in updates],axis=0),change=row.get('decision'))
@@ -166,7 +166,7 @@ class Session:
         peer=get(R/'peer.json')
         from h1diagnose import summary as audit
         signals=audit(stage)
-        node=dict(**snapshot,signals={k:signals[k] for k in ('stride_vy','stride_time_s','outward','heading_error_max')},
+        node=dict(**snapshot,signals={k:signals[k] for k in ('stride_vy','stride_time_s','outward','heading_error_max','right_abs_phase5','right_period_delta_s','vx_stride')},
             actual=count+self.burn,at=iso(),best=self.best,checkpoint=ck,parent=up[0]['parent'],sps=INTERVAL/sum(u['seconds'] for u in up),
             elapsed=time.time()-self.start_at['epoch'],config=m.c.copy(),config_hash=fingerprint(m.c),
             optimization=metrics(up),peer_added=peer.get('added') if peer else None,decision=None)
