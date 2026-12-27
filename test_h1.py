@@ -52,6 +52,31 @@ class Contract(unittest.TestCase):
         for i in (1.,-1.):
             w.course=[(0.,0.)]*50+[(.9,i*.1)]
             self.assertEqual(np.sign(w.obs()[-2]),i)
+    def test_pace(self):
+        from h1roll import speed_adjustment,DT
+        row=next(r for r in get(R/'baseline/summary.json') if r['completed'])
+        with np.load(R/'baseline'/('passive-%02d'%row['index'])/'trace.npz') as z:
+            xy=z['pose'][:51,:2];vx=float(np.diff(xy[:,0])[-1]/DT)
+        c=dict(initial(),speed_reward=4.)
+        self.assertEqual(speed_adjustment(c,xy,vx),0.)
+        c['pace_mix']=.7
+        self.assertEqual(speed_adjustment(c,xy[:-1],vx),0.)
+        q=np.exp(-5*(vx-.9)**2)
+        vbar=np.mean(np.diff(xy[:,0])/DT)
+        expected=4.*DT*(.3*q+.7*np.exp(-5*(vbar-.9)**2))
+        self.assertAlmostEqual(4.*DT*q+speed_adjustment(c,xy,vx),expected)
+    def test_review(self):
+        # Real cached rows and real PPO cost vectors must serialize after a stall.
+        rows=get(R/'baseline/summary.json')
+        q=dict(added=0,score=measure(rows),optimization={})
+        u=get(R/'smoke/8/proof.json')['post']
+        with tempfile.TemporaryDirectory(dir=R/'smoke') as d:
+            from unittest.mock import patch
+            with patch.object(run,'R',Path(d)):
+                run.diagnose(rows,[q],[u])
+                z=get(Path(d)/'review.json')
+                self.assertEqual(z['rolling_term_mean'],u['terms'])
+                self.assertEqual(sum(r['n'] for r in z['phase']),24)
     def test_stop(self):
         with tempfile.TemporaryDirectory(dir=R/'smoke') as folder:
             tmp=Path(folder);old=(run.R,run.CP)

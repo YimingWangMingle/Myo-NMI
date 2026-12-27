@@ -85,7 +85,7 @@ def diagnose(rows,history,updates):
         signals=row.get('signals'),window=[dict(added=q['added'],passed=q['score']['passed'],late=q['score']['fall20_90'],
           survived60=q['score']['survived60'],drift=q['score']['med'],positive=q['score']['positive'],
           negative=q['score']['negative'],speed=q['score']['speed'],gap=q['score']['peak_gap']) for q in history[-8:]],
-        rolling_term_mean=np.mean([u['terms'] for u in updates],axis=0),change=row.get('decision'))
+        rolling_term_mean=np.mean([u['terms'] for u in updates],axis=0).tolist(),change=row.get('decision'))
     dump(R/'reviews'/('%012d.json'%row['added']),v);dump(R/'review.json',v)
 def metrics(updates):
     result={k:float(np.mean([v[k] for v in updates])) for k in ['kl','clip_fraction','value_loss','reward','action_saturation','actor_updates']}

@@ -92,7 +92,7 @@ def revise(history,c,host,peer,changes):
     plan={'early':[('early_weight',[4.,8.,2.,12.]),('survival',[.5,1.,1.8])],
        'late':[('recovery',[.20,.28,.15,.35]),('survival',[.5,1.2,2.])],
        'heading':[('stride_gain',[25.,60.,120.,200.]),('track_gain',[1.,3.,8.]),('heading',[10.,25.,50.])],
-       'speed':[('speed_reward',[4.,6.,9.,12.])],
+       'speed':[('speed_reward',[4.]),('pace_mix',[.7,1.]),('speed_reward',[6.,9.,12.])],
        'gap':[('gap_gain',[.5,1.,2.,3.])],
        'optim':[('lr',[2.5e-6,1.5e-6,1.e-6,3.5e-6]),('std',[.12,.18,.1,.21])]}
     attempts={r['config_hash'] for r in history}
@@ -100,8 +100,8 @@ def revise(history,c,host,peer,changes):
     for field,values in tests:
         for value in values:
             proposal=dict(c,**{field:value})
-            if value==c[field] or fingerprint(proposal) in attempts:continue
-            event.update(action='change',field=field,old=c[field],new=value,hash=fingerprint(proposal))
+            if value==c.get(field,0.) or fingerprint(proposal) in attempts:continue
+            event.update(action='change',field=field,old=c.get(field,0.),new=value,hash=fingerprint(proposal))
             return proposal,event
     event.update(action='review')
     return dict(c),event

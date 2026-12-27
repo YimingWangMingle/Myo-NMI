@@ -37,6 +37,15 @@ def options(cfg):
     return SimpleNamespace(mode='human',bank=path('train'),input_speed=1.25,align=False,p0=True,
         seed=cfg['seed'],moving_bank=True,path_cfg=cfg,lateral=cfg['lateral'],load_cost=cfg['load_cost'])
 
+def speed_adjustment(cfg,travel,instant):
+    # The main reward already contains the instantaneous velocity score.
+    # Keep its total weight fixed when testing a one-second velocity estimate.
+    mix=cfg.get('pace_mix',0.)
+    if not mix or len(travel)<51:return 0.
+    assert 0.<=mix<=1. and len(travel)==51
+    mean_v=(travel[-1][0]-travel[0][0])/(50*DT)
+    return DT*cfg['speed_reward']*mix*(np.exp(-5*(mean_v-.90)**2)-np.exp(-5*(instant-.90)**2))
+
 class Training(Rollout):
     def __init__(self,cfg,rank):
         self.hazards=[];self.tail=[];self.recovered=False;self.events=[]
@@ -115,7 +124,8 @@ class Training(Rollout):
         if not fell and w.k%25==0 and self.max_ticks>=1250 and not self.recovered:
             self.tail=(self.tail+[self.physical()])[-7:]
         c=self.cfg
-        return DT*(c['survival']-c['stride_gain']*min(.16,self.stride_vy**2)
+        adjust=speed_adjustment(c,self.travel,w.d.qvel[w.dx])
+        return adjust+DT*(c['survival']-c['stride_gain']*min(.16,self.stride_vy**2)
             -c['gap_gain']*min(4.,max(0.,(gap-38)/12)**2)
             -c['track_gain']*min(.36,(y-self.line_y+1.0*self.stride_vy)**2))
     def finish_episode(self,fell):
