@@ -149,7 +149,7 @@ def report(draft=False):
         assert H==c['host'] and len(hist)==2
         root=R/'selected';out=D
         host=H;step=c['added'];sha=c['sha']
-        note='原 wide 开发门槛已通过。对机 %s 独立加载同一份权重，严格通过 %d/24、严重违规 %d，逐例核对一致。'%(v['host'],v['score']['passed'],v['score']['bad'])
+        note='**通过开发验收。** %s 线在原 wide 的 24 个起点中严格通过 %d 例，严重违规 %d。%s 机独立加载同一份冻结权重，24 例的起点、步数、通过判定和关键指标一致。'%(host,c['score']['passed'],c['score']['bad'],v['host'])
     out.mkdir(parents=True,exist_ok=True)
     base=read(R/'baseline/summary.json');rows=read(root/'summary.json')
     init,s=measure(base),measure(rows)
@@ -169,30 +169,62 @@ def report(draft=False):
         '| 模型 | 严格通过 | 完成 | <5 s 跌倒 | 5–20 s 跌倒 | 20–90 s 跌倒 | 严重 | 绑带超限 | 速度 m/s | 绝对侧移中位 m | P90 m | 最大间隙 mm |',
         '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
         line('C1',init),line('入选快照',s),'',
-        '速度和侧移统计只包含各自走满的回合。间隙峰值和超限数覆盖所有起点，包括跌倒者。严重违规由原 C2 hard 判定。每次评估固定 24 个起点，原开发集复核不增加独立样本量。','',
+        '速度和侧移统计只包含各自走满的回合。间隙峰值和超限数覆盖所有起点，包括跌倒者。原 C2 hard 对绑带峰值的严重违规判定仅针对走满回合。跌倒回合的全部超限另列，仍判为失败。每次评估固定 24 个起点，原开发集复核不增加独立样本量。','',
         '逐起点比较有 %d 例从失败变为通过，%d 例从通过变为失败。共同走满的 %d 例中，终点绝对侧移变化均值为 %s m。'%(win,loss,len(rows2),fmt(float(np.mean([q['abs_dy_change'] for q in rows2])) if rows2 else None)),'',
         '## 训练记录','',
         '人体继承 151552 步。入选为 %s 线新增 %d 步时的快照。推理权重 SHA-256 为 ‘%s’。'%(host,step,sha),'']
+    if not draft:
+        full=[r for r in rows if r['passed']]
+        matched=[(b,t) for b,t in zip(sorted(base,key=lambda u:u['index']),sorted(rows,key=lambda u:u['index'])) if b['completed'] and t['completed']]
+        assert all(b['start_sha']==t['start_sha'] for b,t in matched)
+        extra=[]
+        audit=read(R/'control_comparison.json')
+        if audit and audit['local']==audit['peer'] and audit['policy']==sha:
+            extra.extend(['额外核验覆盖 %d 例、%s 个控制步、%s 个物理步。两机按控制时刻对齐后，%d 组数组的逐例 SHA-256 一致，包括状态、肌肉控制、激活、肌力、足部接触和绑带信号。'%(audit['starts'],format(audit['controls'],','),format(audit['substeps'],','),audit['fields']),''])
+        if matched:
+            before=np.array([b['abs_dy'] for b,t in matched]);after=np.array([t['abs_dy'] for b,t in matched])
+            extra.append('共同走满的 %d 例中，%d 例的绝对侧移变小。配对样本的中位数从 %.3f m 降到 %.3f m。以上比较使用各自初始骨盆位置作为固定中心线。'%(len(before),int(sum(after<before)),np.median(before),np.median(after)))
+        extra+=['','通过回合均为单次初始化后连续 90 秒，每例 4,500 个控制步、108,000 个物理步。目标 0.90 m/s，通过回合实测均速范围 %.3f–%.3f m/s，最低骨盆高度 %.3f m，最少交替触地 %d 次。最大终点绝对侧移 %.3f m，最大绑带间隙 %.2f mm。'%(min(r['speed'] for r in full),max(r['speed'] for r in full),min(r['min_height'] for r in full),min(r['alt'] for r in full),max(r['abs_dy'] for r in full),max(r['gap'] for r in full)),'']
+        lines[lines.index('## 训练记录'):lines.index('## 训练记录')]=extra
     totals=[]
     for name,h in sorted(hist.items()):
         st=read((R if name==H else R/'other')/'status.json')
         real=st.get('actual',st['added']);totals.append(real)
-        lines.append('- %s 线真实新增 %d 步，完成 %d 次全量评估，最佳严格通过 %d/24。'%(name,real,len(h),st['best']['score']['passed']))
-    lines+=['','合计新增 %d 个训练控制步，不含冒烟、评估和复核。以当前模型连续续训，基线及最佳快照只参与记录与交付。'%sum(totals),'',
-            '## 剩余失败','']
+        secs=round(h[-1]['elapsed']) if h else 0
+        lines.append('- %s 线新增 %s 步，共 %d 次全量评估。至最后评估用时 %d 小时 %02d 分 %02d 秒，其中 %d 份快照有严重违规。零严重违规下最佳严格通过 %d/24。'%(name,format(real,','),len(h),secs//3600,secs//60%60,secs%60,sum(t['score']['bad']>0 for t in h),st['best']['score']['passed']))
+    lines+=['','合计新增 %s 个训练控制步，不含冒烟、评估和复核。每轮从当前检查点续训，未反复回到最佳权重。'%format(sum(totals),','),'',
+            '两线并行，时间不能相加。时长包含评估、保存和恢复，未计入最终跨机复核与渲染。A 为 67 维输入，B 为 69 维输入，额外使用 1 秒方向和有效标志。两线的训练步数和中途参数调整不同，不能据此判断方向输入的因果效果。','']
+    if not draft:
+        h=hist[host]
+        lines+=['### 入选线的实际调整','','| 全量评估序号 | 已新增控制步 | 只调整一项 | 原值 | 新值 |','|---:|---:|---|---:|---:|']
+        for row in h:
+            a=row.get('decision') or {}
+            if a.get('action')=='change':
+                # Old logs used zero for an absent parameter. The actual multiplier
+                # on the unweighted PPO surrogate was one. Keep the source log intact.
+                old=1. if a['field']=='startup_weight' and a['old']==0 else a['old']
+                lines.append('| %d | %s | %s | %g | %g |'%(a['node'],format(row['added'],','),a['field'],old,a['new']))
+        lines+=['','表中记录实际生效的值。原始变更日志曾用 0 表示尚未设置的 startup_weight，实际默认权重为 1。训练起点仅来自 96 个训练来源。调参过程保留当前优化器、随机流和必要历史。前后变化不能直接证明某项奖励的独立贡献。历史模型有波动，通过结论只适用于冻结权重。','']
+    lines+=['## 剩余失败','']
     frows=[q for q in rows if not q['passed']]
     for q in frows:
-        lines.append('- 起点 %02d 持续 %.3f 秒，%s。均速 %.3f m/s，终点侧移 %+.3f m，绑带峰值 %.2f mm。'%(q['index'],q['seconds'],'、'.join(reasons(q)),q['speed'],q['dy'],q['gap']))
+        labels=dict(fall='跌倒',short='未走满',speed='速度超出范围',contact='交替触地不足',gap='绑带超限',drift='侧移超限',reset='初始化异常',hinge='髋限位异常',actuator='执行异常')
+        lines.append('- 起点 %02d 持续 %.3f 秒，%s。终点侧移 %+.3f m，绑带峰值 %.2f mm。'%(q['index'],q['seconds'],'、'.join(labels[k] for k in reasons(q)),q['dy'],q['gap']))
     if not frows:lines.append('本轮 24 例无失败。会议材料使用明确标明来源的历史失败。')
+    if not draft:
+        ordered=sorted([r for r in rows if r['passed']],key=lambda r:(r['abs_dy'],r['index']))
+        e=ordered[(len(ordered)-1)//2]
+        lines+=['','## 会议视频','','完整 90 秒视频和俯视图选择严格通过回合中按终点绝对侧移排序的下中位样本，起点 %02d，均速 %.3f m/s，终点侧移 %+.3f m。30 秒对照同步展示同一起点两份策略从起步开始的真实轨迹。'%(e['index'],e['speed'],e['dy']),'',
+            '俯视图在固定的世界坐标中显示初始中心线和两侧 1 m 的标记。失败视频按跌倒时间取下中位样本。末帧保留 3 秒供观察，仿真计时停在真实跌倒时刻。详细选片信息与哈希见 video_manifest.json。']
     lines+=['','## 图表','','![训练过程](training.png)','','![分时跌倒](falls.png)','','![横向运动](lateral.png)','']
     (out/'RESULTS.md').write_text('\n'.join(lines))
     table(out/'paired.csv',pair)
     put(out/'metrics.json',dict(stage='draft' if draft else 'confirmed',before=init,selected=s,added=totals,weight=sha))
     print('report',s['passed'],s['bad'],out.name)
-def meeting():
+def meeting(media=None):
     c,v=confirm()
     assert c['host']==H
-    media=R/'media'/('H1-'+H)
+    if media is None:media=R/'media'/('H1-'+H)
     manifest=read(media/'video_manifest.json')
     assert len(manifest['videos'])==4
     assert [f['request']['type'] for f in manifest['videos']]==['full','compare','top','failure']

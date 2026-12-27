@@ -123,7 +123,7 @@ def revise(history,c,host,peer,changes):
             if (field,value) in tried:continue
             proposal=dict(c,**{field:value})
             if value==c.get(field,0.) or fingerprint(proposal) in attempts:continue
-            event.update(action='change',field=field,old=c.get(field,0.),new=value,hash=fingerprint(proposal))
+            event.update(action='change',field=field,old=c.get(field,1. if field=='startup_weight' else 0.),new=value,hash=fingerprint(proposal))
             return proposal,event
     event.update(action='review')
     return dict(c),event

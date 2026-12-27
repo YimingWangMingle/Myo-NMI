@@ -20,16 +20,37 @@ def init():
     w.m.vis.global_.offwidth=max(1250,w.m.vis.global_.offwidth)
     w.m.vis.global_.offheight=max(960,w.m.vis.global_.offheight)
     render={}
+def world_guides(scene,x,centre,path):
+    # Add graphics only after mj_forward. These geometries never enter the model.
+    def geom(kind,size,pos,rgba):
+        if scene.ngeom>=scene.maxgeom:raise RuntimeError('overlay geometry limit')
+        item=scene.geoms[scene.ngeom]
+        mj.mjv_initGeom(item,kind,np.asarray(size,dtype=np.float64),np.asarray(pos,dtype=np.float64),
+            np.eye(3,dtype=np.float64).reshape(9),np.asarray(rgba,dtype=np.float32))
+        scene.ngeom+=1
+        return item
+    for offset in (-1.,0.,1.):
+        color=(.99,.68,.15,1.) if offset else (.05,.15,.25,1.)
+        geom(mj.mjtGeom.mjGEOM_BOX,[6.,.012,.001],[x,centre+offset,.006],color)
+    for left,right in zip(path,path[1:]):
+        a=np.array([*left,.026]);b=np.array([*right,.026])
+        if np.linalg.norm(b-a)<1.e-6:continue
+        item=geom(mj.mjtGeom.mjGEOM_CAPSULE,[.01,.01,.01],a,(.02,.92,.79,1.))
+        mj.mjv_connector(item,mj.mjtGeom.mjGEOM_CAPSULE,.013,a,b)
+
 def picture(data):
-    state,width,height,overhead=data
+    state,width,height,overlay=data
     if (width,height) not in render:
         render[width,height]=mj.Renderer(w.m,height=height,width=width)
     v=render[width,height]
     mj.mj_setState(w.m,w.d,state,STATE);mj.mj_forward(w.m,w.d)
     c=camera();c.lookat[:]=w.d.body('pelvis').xpos
     c.distance=2.86;c.lookat[2]=.93;c.azimuth=90.
-    if overhead:c.elevation=-89.9;c.distance=4.9;c.lookat[2]=.7
+    if overlay is not None:
+        centre,path=overlay
+        c.elevation=-89.9;c.distance=3.85;c.lookat[1]=centre;c.lookat[2]=.65
     v.update_scene(w.d,camera=c)
+    if overlay is not None:world_guides(v.scene,c.lookat[0],centre,path)
     for k in ('mjRND_SHADOW','mjRND_REFLECTION','mjRND_FOG'):
         v.scene.flags[getattr(mj.mjtRndFlag,k)]=0
     return v.render()
@@ -40,7 +61,7 @@ class Track:
         assert sha(file)==r['trace_sha'] and r['resets']==1 and r['peak_actual_torque']==0
         with np.load(file) as z:
             assert not z['cmd'].any() and not z['interval'][:,3:5].any()
-            self.state=z['state'];self.time=z['time'];self.xy=z['pose'][:,:2]-z['pose'][0,:2]
+            self.state=z['state'];self.time=z['time'];self.world=z['pose'][:,:2];self.xy=self.world-self.world[0]
             self.gap=np.maximum.accumulate(z['interval'][:,1:3].max(1))
         self.n=len(self.state)-1;self.frames=(self.n+1)//2
         np.testing.assert_allclose(self.time[:-1],np.arange(self.n)/50,atol=1.e-6)
@@ -84,7 +105,12 @@ def frames(pool,tracks,first,count,mode):
         ids=range(start,min(start+12,first+count))
         keys=list(dict.fromkeys((i,min((j+1)*2,t.n)) for j in ids for i,t in enumerate(tracks)))
         order=[p for p in keys if p not in held]
-        jobs=[(tracks[i].state[k],width,height,mode=='top') for i,k in order]
+        jobs=[]
+        for i,k in order:
+            u=tracks[i];overlay=None
+            if mode=='top':
+                overlay=(float(u.world[0,1]),u.world[max(0,k-180):k+1:3].copy())
+            jobs.append((u.state[k],width,height,overlay))
         imgs=dict(held)
         for key,a in zip(order,pool.imap(picture,jobs,chunksize=1)):imgs[key]=Image.fromarray(a)
         for j in ids:
@@ -109,13 +135,20 @@ def frames(pool,tracks,first,count,mode):
                 else:
                     im.paste(imgs[i,s],(32,140));panel(d,u,s,1270,172);plot(d,u,s,(1260,590,628,340))
                     if mode=='failure':put(d,1273,958,'Fall at %.4f s'%u.r['seconds'],26,BAD,True)
+                    elif mode=='top':
+                        put(d,1273,949,'Navy centreline    /    Gold guides at ±1 m',22,GOLD)
+                        put(d,1273,986,'Turquoise    /    Recorded pelvis path',22,AQUA)
                     else:put(d,1273,958,'Reference line at initial Y   /   limits ±1 m',22,GOLD)
-            pos=(j-first+1)/count
+            if mode=='failure' and k>=t.n:
+                put(d,1273,998,'Frozen at the last recorded state',21,SUB)
+            pos=min(1.,(j-first+1)/(t.frames-first)) if mode=='failure' else (j-first+1)/count
             d.rectangle((32,1050,1888,1056),fill='#344c65');d.rectangle((32,1050,32+1856*pos,1056),fill=AQUA)
             yield im
         held={p:imgs[p] for p in keys if p[1]==tracks[p[0]].n}
 def movie(pool,out,mode,tracks,start,count):
     rec=dict(type=mode,first_frame=start,frames=count,tracks=[u.metadata() for u in tracks])
+    if mode=='top':rec.update(fixed_initial_y=True,view='world-centred',path='recorded pelvis positions')
+    if mode=='failure':rec.update(freeze_frames=75,simulation_end=tracks[0].r['seconds'])
     target=out.with_suffix('.mp4');info=out.with_suffix('.json')
     if target.is_file() and info.exists():
         old=get(info);assert old['request']==rec and sha(target)==old['sha256']
@@ -136,11 +169,12 @@ def choose(rows):
     ok=sorted([r for r in rows if r['passed']],key=lambda r:(abs(r['dy']),r['index']))
     if ok:return ok[(len(ok)-1)//2]
     return max(rows,key=lambda r:(r['seconds'],-r['index']))
-def render(mode,folder=None,label=None):
+def render(mode,folder=None,label=None,output=None):
     root=R/'baseline' if folder is None else Path(folder)
     rows=get(root/'summary.json');base=get(R/'baseline/summary.json')
     case=choose(rows);t=Track(root,case,label or 'C1   /   baseline')
     out=R/('media' if mode=='final' else 'previews')/(label.replace(' ','-') if label else mode)
+    if output is not None:out=Path(output)
     out.mkdir(exist_ok=True,parents=True)
     res=[]
     workers=min(N-2,6) if mode=='final' else 2
@@ -157,8 +191,8 @@ def render(mode,folder=None,label=None):
             cases=fail or sorted((r for r in base if r['fall']),key=lambda r:r['seconds'])
             u=Track(root if fail else R/'baseline',cases[(len(cases)-1)//2],label if fail else 'Historical C1 failure')
             first=max(0,u.frames-375)
-            res.append(movie(pool,out/'04_failure','failure',[u],first,u.frames-first))
-    manifest=dict(recorded=iso(),mode=mode,rule='lower median absolute endpoint drift of strict passes or longest if none, matched baseline, median-duration fall or historical C1',videos=res)
+            res.append(movie(pool,out/'04_failure','failure',[u],first,u.frames-first+75))
+    manifest=dict(recorded=iso(),mode=mode,rule='lower median absolute endpoint drift of strict passes or longest if none, matched baseline, lower median-duration fall or historical C1. The last recorded failure state is held for three seconds.',videos=res)
     dump(out/'video_manifest.json',manifest);print(mode,len(res),out.name)
 if __name__=='__main__':
     with open(os.devnull,'rb') as fd:os.dup2(fd.fileno(),0)

@@ -1,5 +1,7 @@
 # Myo-NMI
 
+[H1 passive Human PPO development results](experiments/H1/RESULTS.md) · [Reproduction instructions](REPRODUCE.md)
+
 Simulation-only reconstruction of the M4r-V2 moving-start pilot. This repository
 contains new source code. The original M2 generator, training checkpoints,
 initial-state library and reward implementation were unavailable. The private
