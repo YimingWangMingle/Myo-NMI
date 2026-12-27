@@ -1,0 +1,14 @@
+{
+  "episodes": 16,
+  "changed_steps": 41429,
+  "oldctx": {
+    "request_rms_Nm": 0.26094024283232425,
+    "change_rms_Nm": 5.5937579712098404e-05,
+    "ratio_pct": 0.021436930963555107
+  },
+  "revised": {
+    "request_rms_Nm": 0.278187631276159,
+    "change_rms_Nm": 0.0035937967980489227,
+    "ratio_pct": 1.291860742177043
+  }
+}
