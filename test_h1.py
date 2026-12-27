@@ -65,6 +65,18 @@ class Contract(unittest.TestCase):
         for i in (1.,-1.):
             w.course=[(0.,0.)]*50+[(.9,i*.1)]
             self.assertEqual(np.sign(w.obs()[-2]),i)
+    def test_startup(self):
+        from h1roll import startup_cost
+        row=next(r for r in get(R/'baseline/summary.json') if r['completed'])
+        with np.load(R/'baseline'/('passive-%02d'%row['index'])/'trace.npz') as z:
+            g=z['interval'][:,1:3].max(axis=1)
+        prev=charge=0.
+        for k,gap in enumerate(g,1):
+            self.assertEqual(startup_cost(prev,gap,k,0.),0.)
+            charge+=startup_cost(prev,gap,k,1.5)
+            prev=max(gap,prev)
+        f=lambda x:min(2.,(max(x-35.,0.)/15.)**2)
+        self.assertAlmostEqual(charge,1.5*(f(max(g[:100]))-f(g[0])))
     def test_pace(self):
         from h1roll import speed_adjustment,DT
         row=next(r for r in get(R/'baseline/summary.json') if r['completed'])

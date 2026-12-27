@@ -46,6 +46,13 @@ def speed_adjustment(cfg,travel,instant):
     mean_v=(travel[-1][0]-travel[0][0])/(50*DT)
     return DT*cfg['speed_reward']*mix*(np.exp(-5*(mean_v-.90)**2)-np.exp(-5*(instant-.90)**2))
 
+def startup_cost(previous,gap,k,coef):
+    # One incremental maximum per original episode. The inherited first frame is
+    # measured but never assigned to a policy as a new excursion.
+    if k<=1 or k>100 or gap<=previous or coef==0:return 0.
+    def risk(g):return min(2.,(max(g-35.,0.)/15.)**2)
+    return coef*(risk(gap)-risk(previous))
+
 class Training(Rollout):
     def __init__(self,cfg,rank):
         self.hazards=[];self.tail=[];self.recovered=False;self.events=[]
@@ -113,6 +120,7 @@ class Training(Rollout):
     def augmentation(self,fell,gap):
         w=self.w
         if w.out[3]!=0 or w.out[4]!=0 or w.hist.any():raise ArithmeticError('motor nonzero')
+        onset=startup_cost(self.peak,gap,w.k,self.cfg.get('gap_onset',0.))
         self.peak=max(self.peak,gap);y=w.path_prev
         right=w.feet()[0]
         if right and not self.last_right:
@@ -125,7 +133,7 @@ class Training(Rollout):
             self.tail=(self.tail+[self.physical()])[-7:]
         c=self.cfg
         adjust=speed_adjustment(c,self.travel,w.d.qvel[w.dx])
-        return adjust+DT*(c['survival']-c['stride_gain']*min(.16,self.stride_vy**2)
+        return adjust-onset+DT*(c['survival']-c['stride_gain']*min(.16,self.stride_vy**2)
             -c['gap_gain']*min(4.,max(0.,(gap-38)/12)**2)
             -c['track_gain']*min(.36,(y-self.line_y+1.0*self.stride_vy)**2))
     def finish_episode(self,fell):
