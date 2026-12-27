@@ -39,6 +39,13 @@ class Contract(unittest.TestCase):
         self.assertEqual([k for k in revised if revised[k]!=cfg.get(k)],['gap_gain'])
         self.assertEqual(event['unsafe_last8'],8)
         self.assertFalse(qualifies(history[-1]['score']))
+        for j,q in enumerate(history):
+            q['score']['survived60']=15+j
+        revised,event=revise(history,cfg,'A',other,[])
+        self.assertTrue(event['raw_trend'])
+        self.assertFalse(event['trend'])
+        for q in history[-4:]:q['score']['bad']=1
+        self.assertEqual(revise(history,cfg,'A',other,[])[0],cfg)
     def test_history(self):
         t=Training(initial('B'),0);w=t.w
         self.assertEqual(len(w.obs()),69)

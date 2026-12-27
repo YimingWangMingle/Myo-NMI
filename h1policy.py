@@ -95,6 +95,13 @@ def revise(history,c,host,peer,changes):
     # Never promote trends from isolated weights to a change in the acceptance gate.
     if unsafe==8 and why=='gap' and not improved:
         event['note']='eight isolated snapshots: no admissible improvement in two windows'
+        # Retain raw trends for the report. A higher score on a still-isolated
+        # model alone cannot cancel the test of an unresolved strap problem.
+        prior=sum(q['score']['bad'] for q in history[-8:-4])
+        event.update(raw_trend=trend,previous_bad=prior)
+        if scores['bad']>=prior and history[-8]['config_hash']==last['config_hash']:
+            trend=False
+            event['trend']=False
         if not other or not other['score']['bad']:explore=host
         event['exploration']=explore
     if trend or improved or explore!=host:return dict(c),event
