@@ -18,6 +18,8 @@ class Rollout:
         self.w = w = Walker()
         self.exo = options.mode!='human'
         self.context = options.mode=='context'
+        self.c1=self.cfg.get('c1',False)
+        if self.c1:assert self.context and options.p0
         if self.exo:
             w.human = actor(options.human)
             self.bank = dict(np.load(options.bank,allow_pickle=False))
@@ -51,6 +53,9 @@ class Rollout:
                 i=int(rng.choice(np.flatnonzero(phase==rng.choice(np.unique(phase)))))
             w.reset(state=self.bank['state'][i],history=self.bank['history'][i])
             self.frame = self.bank['phase'][i]
+            if self.c1:
+                import c1signal
+                self.drop=c1signal.draw(rng)
             if self.context and not self.opt.p0:
                 kind = rng.integers(4)
                 self.dynamic = kind<2
@@ -78,6 +83,13 @@ class Rollout:
         self.travel = [(w.d.body('pelvis').xpos[0],self.prev_y)]
         w.path_width=w.human[0].shape[1] if self.exo else self.cfg['width']
 
+    def device_input(self):
+        if self.c1:
+            import c1signal
+            self.rho=c1signal.profile(self.w.k/HZ,self.cfg['horizon'],self.drop)
+            return c1signal.observe(self.w,'revised',self.rho)
+        return self.w.device(self.rho if self.context else ())
+
     def collect(self, policy, std, steps, speed_weight):
         w = self.w
         na = len(std)
@@ -92,9 +104,9 @@ class Rollout:
         for i in range(steps):
             if self.dynamic:
                 self.rho = capacity(w.k/HZ,30)
+            obs=self.device_input() if self.exo else w.obs()
             if self.context:
                 w.scale.set(self.rho)
-            obs = w.device(self.rho if self.context else ()) if self.exo else w.obs()
             mu = forward(policy,obs)
             action = mu+std*noise[i]
             prev = w.hist.copy()
@@ -118,7 +130,12 @@ class Rollout:
             reward = DT*(1.+speed_weight*speed+imitation-.01*effort
                          -.002*torque-.02*change-.25*min(limit,9.))
             if self.opt.p0:
-                assert tuple(self.rho)==(1.,1.)
+                if self.c1:
+                    # Centering leaves a positive survival reward even at higher burden weights.
+                    reward+=DT*(self.opt.load_cost-.01)*9.4
+                    reward+=DT*self.cfg['progress_weight']*(w.d.qvel[w.dx]-.9)
+                else:
+                    assert tuple(self.rho)==(1.,1.)
                 if self.opt.lateral:
                     y = w.d.body('pelvis').xpos[1]
                     self.speed_y = .96*self.speed_y + .04*(y-self.prev_y)/DT
@@ -139,7 +156,7 @@ class Rollout:
                 reward -= .5
             end = fell or w.k>=self.max_ticks
             if self.cfg['enabled'] and end and not fell:
-                final=w.device(self.rho if self.context else ()) if self.exo else w.obs()
+                final=self.device_input() if self.exo else w.obs()
                 timeouts.append((i,final.copy()))
             data[i,:no] = obs
             data[i,no:no+na] = action
@@ -157,7 +174,7 @@ class Rollout:
                 self.reset()
         if self.dynamic:
             self.rho = capacity(w.k/HZ,30)
-        nxt = w.device(self.rho if self.context else ()) if self.exo else w.obs()
+        nxt = self.device_input() if self.exo else w.obs()
         return data,nxt,episodes,totals,len(self.pool),timeouts
 
     def validate(self, policy, idx, seconds, step=0):
@@ -165,7 +182,7 @@ class Rollout:
             import p0
             p0.dressed = self.w
             opt = self.opt
-            mode = opt.mode if self.exo else 'passive'
+            mode = 'revised' if self.c1 else (opt.mode if self.exo else 'passive')
             ck = opt.out/f'{step:08d}.npz'
             r = p0.episode(('dev',idx,mode,opt.out/f'dev{step:08d}',opt.human if self.exo else ck,
                             ck if self.exo else None,opt.input_speed,'screen' if self.cfg['enabled'] else False))

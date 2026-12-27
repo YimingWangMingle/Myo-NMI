@@ -102,7 +102,7 @@ def run(opt,pipes):
             std = np.full(2,opt.std,np.float32)
             actor[4].weight.zero_()
             actor[4].bias.zero_()
-            if opt.mode=='context':
+            if opt.mode=='context' and not opt.path_cfg.get('c1'):
                 ck = T.load(opt.nominal,weights_only=True,map_location='cpu')
                 assert ck['mode']=='nominal'
                 for net,key in [(actor,'actor'),(critic,'critic')]:
@@ -134,7 +134,11 @@ def run(opt,pipes):
             T.set_rng_state(ck['torch_rng'])
         else:
             T.manual_seed(opt.seed)
-        assert T.equal(ck['std'],s)
+        if opt.path_cfg.get('c1') and not restart:
+            import c1signal
+            c1signal.migrate(actor,critic)
+        else:
+            assert T.equal(ck['std'],s)
     out = opt.out
     out.mkdir(parents=True,exist_ok=True)
     if (out/'latest.pt').exists() and not opt.resume:
@@ -216,6 +220,11 @@ def run(opt,pipes):
                      train_mean=eps.mean(0).round(3).tolist() if eps.size else [],
                      max_s=float(b[:,:,-2].max()/50),
                      sps=round((step-n0)/(time.perf_counter()-progress)))
+        if opt.path_cfg.get('c1'):
+            cue=b[:,:,4:6].reshape(-1,2).numpy()
+            stats.update(cue_min=cue.min(0).tolist(),cue_mean=cue.mean(0).tolist(),
+                         cue_independent=int((abs(cue[:,0]*2.5-cue[:,1])>1e-5).sum()),
+                         cue_active=int((cue!=0).any(axis=1).sum()),horizon=opt.path_cfg['horizon'])
         if step>=next_save or step>=opt.steps or update==1:
             weights = as_np(actor)
             if opt.p0:
@@ -237,6 +246,7 @@ def run(opt,pipes):
                 score = float(1000*sum(ok)+10*sum(v[:,6]==0)-np.mean(abs(v[:,8])))
             if opt.path_cfg['enabled']:
                 mode='passive' if human else opt.mode
+                if opt.path_cfg.get('c1'):mode='revised'
                 records=cfg.quick(opt.out/f'dev{step:08d}',mode)
                 stats['screen']=cfg.summarize(records)
                 score=cfg.scalar(stats['screen'])
@@ -247,6 +257,7 @@ def run(opt,pipes):
             checkpoint = dict(mode=opt.mode,step=step,update=update,actor=actor.state_dict(),
                 critic=critic.state_dict(),pi_opt=pi_opt.state_dict(),vf_opt=vf_opt.state_dict(),
                 std=s,best=best,rng=rng.bit_generator.state,torch_rng=T.get_rng_state())
+            if opt.path_cfg.get('c1'):checkpoint['c1']=dict(opt.path_cfg)
             T.save(checkpoint,out/'writing.tmp')
             (out/'writing.tmp').replace(path.with_suffix('.pt'))
             export(actor,path.with_suffix('.npz'))
@@ -268,8 +279,8 @@ def run(opt,pipes):
     print('finished',step,flush=True)
 
 
-def main():
-    opt = args()
+def main(opt=None):
+    if opt is None:opt = args()
     ctx = mp.get_context('fork')
     pipes,workers = [],[]
     for i in range(opt.workers):

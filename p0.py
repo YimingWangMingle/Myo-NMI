@@ -2,6 +2,7 @@
 import os, csv, time, argparse, json, hashlib, multiprocessing as mp
 from pathlib import Path
 import numpy as np
+import c1signal as c1
 from walker import Walker, Stage2, ActiveForceScale, KIT, mj, STATE, setup, actor, forward, capacity
 from evaluate import digest
 from p0r_auto import gate,root,get,sha
@@ -173,6 +174,9 @@ def episode(args):
              policy=digest(dev) if dev else None,host=HOST)
     if os.environ.get('P0R_ACTIVE'):
         sig.update(bank=sha(starts(split)),code=version(),config=os.environ.get('P0R_EVAL_ID','diagnosis'))
+    if split=='c1test':
+        from c1test import authorize
+        authorize(sig,path)
     if (path/'ok').is_file():
         r=json.loads((path/'metrics.json').read_text())
         assert all(r[k]==v for k,v in sig.items()) and (path/'ok').read_text()==digest(path/'metrics.json')
@@ -182,7 +186,7 @@ def episode(args):
         assert lock and lock['bank']==sig['bank'] and lock['code']==version()
         assert lock['human']==sig['human'] and lock['policies'][mode]==sig['policy'] and lock['speed']==speed
         assert i in lock['split'][HOST] and Path(out).resolve()==(root()/'final').resolve()
-    if split in ('blind','heldout'):
+    if split in ('blind','heldout','c1test'):
         with (path/'started').open('x') as f: f.write(json.dumps(sig))
     w,pi,z=start(split,i,mode,speed,human,dev)
     active=pi is not None
@@ -195,14 +199,18 @@ def episode(args):
     poses=[pose(w)]
     states=[w.save()]
     times=[0.]
+    fatigue=mode=='dynamic' or mode in c1.FATIGUE
     for k in range(4500):
-        rho=capacity(k/50,90) if mode=='dynamic' else (1.,1.)
-        if mode=='dynamic': w.scale.set(rho)
+        rho=capacity(k/50,90) if fatigue else (1.,1.)
+        if fatigue: w.scale.set(rho)
         actual=np.array(w.scale.ratios())[:,0]
         x=w.obs()
         if x[64]!=np.float32(speed): raise AssertionError('human feature mismatch')
         u=forward(w.human,x)
-        enc=w.device(rho if mode in ('context','dynamic') else ()) if active else np.empty(0)
+        if mode in c1.NEW:
+            enc=c1.observe(w,mode,rho)
+        else:
+            enc=w.device(rho if mode in ('context','dynamic','oldctx') else ()) if active else np.empty(0)
         action=forward(pi,enc) if active else None
         if mode=='probe':
             # Constant amplitude phase-locked command inside the original Walker shield.
@@ -223,13 +231,31 @@ def episode(args):
     for v in t.values(): assert np.isfinite(v).all()
     if mode in ('context','dynamic'):
         np.testing.assert_allclose(1+.3*t['exo_in'][:,4:],t['capacity'],atol=1.e-6)
-    if mode!='dynamic': assert np.all(t['capacity']==1.)
+    if not fatigue: assert np.all(t['capacity']==1.)
+    if mode in c1.ALL:c1.check(mode,t)
     np.testing.assert_allclose(mat[:,0]-w.t0,np.arange(len(mat))/1200,atol=1e-7,rtol=0)
     np.testing.assert_allclose(t['a2'],(mat[:,42:]**2).sum(1),atol=1e-10)
     r=compute(t,active,bare,w.reset_count)
     r.update(sig,source=int(z['source'][i]),tick=int(z['tick'][i]),phase=float(z['phase'][i]),
              stride_fraction=float(z['fraction'][i]),weight_N=w.h.mg,wall=time.monotonic()-t0,
              start_sha=hashlib.sha256(z['state'][i].tobytes()).hexdigest())
+    if mode in c1.ALL:
+        r.update(capacity_sha=hashlib.sha256(t['capacity'].tobytes()).hexdigest(),
+                 after20=max(0.,r['seconds']-20.))
+        if r['completed']:
+            post=t['a2'][24000:].sum()/1200
+            travel=t['pose'][-1,0]-t['pose'][1000,0]
+            r['post_per_m']=float(post/travel) if travel>0 else None
+        if mode=='revised':
+            inp=t['exo_in'].copy()
+            active_rows=np.any(inp[:,4:]!=0,axis=1)
+            if active_rows.any():
+                inp=inp[active_rows];ctrl=inp.copy();ctrl[:,4:]=0
+                def amp(v):return float(np.mean(np.square(v,dtype=np.float64))**.5)
+                u=4*forward(pi,inp)
+                np.testing.assert_allclose(u,t['raw'][active_rows]*4,rtol=0,atol=2e-6)
+                r.update(delta_rms=amp(u-4*forward(pi,ctrl)),motor_rms=amp(t['cmd'][active_rows]),
+                         changed_n=int(active_rows.sum()))
     if save=='screen':
         # A full time series at every control interval. Substep aggregates retain the P0 cost.
         trace=path/'control.npz'

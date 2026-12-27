@@ -18,7 +18,7 @@ def version():
     return fingerprint({f.name:sha(f) for f in BASE.iterdir() if f.name in (
         'train.py','walker.py','rollouts.py','p0.py','interval.cc','p0r_conf.py','fit.sh','choose.py')})
 def starts(split):
-    if split in ('wide','blind'):return root()/'starts'/(split+'.npz')
+    if split in ('wide','blind','c1test'):return root()/'starts'/(split+'.npz')
     return Path(os.environ['DELIVERY'])/'starts'/(split+'.npz')
 def ndev():
     with np.load(starts('dev')) as z:return len(z['source'])
