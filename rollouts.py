@@ -36,6 +36,8 @@ class Rollout:
             with np.load(options.bank,allow_pickle=False) as z:
                 assert set(z['split'])=={'train'}
                 self.bank={k:z[k] for k in ('state','history','phase')}
+                if self.cfg.get('c2human'):
+                    self.bank.update(fraction=z['fraction'],source=z['source'])
         if self.cfg['balanced'] and hasattr(self,'bank'):
             with np.load(options.bank) as z:self.bank['phase_bins']=(z['fraction']*8).astype(int)
         self.pool = []
@@ -46,7 +48,10 @@ class Rollout:
         w,rng = self.w,self.rng
         self.rho = (1.,1.)
         self.dynamic = False
-        if self.exo:
+        if self.cfg.get('c2human'):
+            from c2human import new_episode
+            new_episode(self)
+        elif self.exo:
             i = rng.integers(len(self.bank['state']))
             if self.cfg['balanced']:
                 phase=self.bank['phase_bins']
@@ -112,9 +117,17 @@ class Rollout:
             prev = w.hist.copy()
             if self.exo:
                 fell = w.step(exo=action)
+            elif self.cfg.get('c2human') and self.cfg['perturb']:
+                drop=.015*min(1.,w.k/800)
+                self.rho=(1.-drop,1.-.5*drop)
+                w.scale.set(self.rho)
+                assist=.055*np.tanh(2*w.device()[2:])
+                fell=w.step(raw=action,exo=assist)
             else:
                 fell = w.step(raw=action)
             self.frame = (self.frame+TARGET/1.28)%w.length
+            if self.cfg.get('c2human'):
+                self.frame=100+(self.frame-100)%2900
             j = int(self.frame)
             qd = w.d.qpos[w.h.pi]-self.qref[j]
             vd = w.d.qvel[w.h.vi]-self.vref[j]
@@ -134,6 +147,9 @@ class Rollout:
                     # Centering leaves a positive survival reward even at higher burden weights.
                     reward+=DT*(self.opt.load_cost-.01)*9.4
                     reward+=DT*self.cfg['progress_weight']*(w.d.qvel[w.dx]-.9)
+                elif self.cfg.get('c2human'):
+                    reward+=DT*(.7-.4*min(limit,6.))
+                    if fell:reward-=1.5
                 else:
                     assert tuple(self.rho)==(1.,1.)
                 if self.opt.lateral:
@@ -161,7 +177,7 @@ class Rollout:
             data[i,:no] = obs
             data[i,no:no+na] = action
             data[i,-6:] = (noise[i]@noise[i],reward,float(end),float(fell),w.k,w.out[8])
-            if not self.exo:
+            if not self.exo and not self.cfg.get("c2human"):
                 # Samples are only admitted after at least one further second of gait.
                 if w.k%10==0 and w.k>=45 and gap<45 and w.d.qvel[w.dx]>.45:
                     self.recent.append((w.k,w.save(),self.frame))
@@ -170,7 +186,13 @@ class Rollout:
                     self.pool.append((state,phase))
                     self.pool = self.pool[-20:]
             if end:
-                episodes.append((w.elapsed,w.distance()/w.elapsed,int(fell)))
+                if self.cfg.get('c2human'):
+                    self.phase_tried[self.bin]+=1
+                    self.phase_bad[self.bin]+=int(fell)
+                    episodes.append((w.elapsed,w.distance()/w.elapsed,int(fell),self.bin,self.max_ticks,
+                                     self.start_id,w.path_prev-self.line_y,float(w.out[0])))
+                else:
+                    episodes.append((w.elapsed,w.distance()/w.elapsed,int(fell)))
                 self.reset()
         if self.dynamic:
             self.rho = capacity(w.k/HZ,30)

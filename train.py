@@ -137,7 +137,7 @@ def run(opt,pipes):
         if opt.path_cfg.get('c1') and not restart:
             import c1signal
             c1signal.migrate(actor,critic)
-        else:
+        elif not opt.path_cfg.get('c2human') or restart:
             assert T.equal(ck['std'],s)
     out = opt.out
     out.mkdir(parents=True,exist_ok=True)
@@ -225,6 +225,12 @@ def run(opt,pipes):
             stats.update(cue_min=cue.min(0).tolist(),cue_mean=cue.mean(0).tolist(),
                          cue_independent=int((abs(cue[:,0]*2.5-cue[:,1])>1e-5).sum()),
                          cue_active=int((cue!=0).any(axis=1).sum()),horizon=opt.path_cfg['horizon'])
+        if opt.path_cfg.get('c2human') and step<opt.steps and (step-offset)%16384==0:
+            # Independent restart checkpoints. Development is evaluated only at a block boundary.
+            T.save(dict(mode=opt.mode,step=step,update=update,actor=actor.state_dict(),critic=critic.state_dict(),
+                     pi_opt=pi_opt.state_dict(),vf_opt=vf_opt.state_dict(),std=s,best=best,rng=rng.bit_generator.state,
+                     torch_rng=T.get_rng_state(),c2=opt.path_cfg),out/'running.tmp')
+            (out/'running.tmp').replace(out/'resume.pt')
         if step>=next_save or step>=opt.steps or update==1:
             weights = as_np(actor)
             if opt.p0:
@@ -258,6 +264,7 @@ def run(opt,pipes):
                 critic=critic.state_dict(),pi_opt=pi_opt.state_dict(),vf_opt=vf_opt.state_dict(),
                 std=s,best=best,rng=rng.bit_generator.state,torch_rng=T.get_rng_state())
             if opt.path_cfg.get('c1'):checkpoint['c1']=dict(opt.path_cfg)
+            if opt.path_cfg.get('c2human'):checkpoint['c2']=dict(opt.path_cfg)
             T.save(checkpoint,out/'writing.tmp')
             (out/'writing.tmp').replace(path.with_suffix('.pt'))
             export(actor,path.with_suffix('.npz'))
