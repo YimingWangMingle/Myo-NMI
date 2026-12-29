@@ -58,6 +58,18 @@ class A1Protocol(unittest.TestCase):
         self.assertEqual(result(b,rows,True)['status'],'insufficient pairs')
         with self.assertRaises(ValueError):result(b+b[:1],rows,True)
         with self.assertRaises(ValueError):match(b[0],rows[1])
+    def test_duplicate_rollback(self):
+        from dispatch import fresh_plan
+        q=dict(mode='bare',source='s2',tried=[],repairs=[],jobs=[dict(mode='bare',init='s2',changed=v) for v in ([],['saturation'])],
+               best={'bare':dict(id='s2',repairs=[])})
+        m=dict(startup_falls=3,drift_errors=2,speed_errors=0,alternating_errors=5,contact_errors=3,hard=23,complete=21)
+        self.assertTrue(fresh_plan(q,m))
+        self.assertEqual(q['repairs'],['startup'])
+        self.assertTrue(q['pending_change'])
+        self.assertTrue(fresh_plan(q,m))
+        for name in ['startup','drift','gait','optimization']:q['jobs'].append(dict(mode='bare',init='s2',changed=[name]))
+        self.assertFalse(fresh_plan(q,m))
+        self.assertTrue(q['needs_audit'])
     def test_no_stale_primary(self):
         self.assertEqual(read(STAGE/'configs/training.json')['signatures'],signature())
         self.assertEqual(W['aligned_steps'],math.ceil(W['steps_request']/BATCH)*BATCH)

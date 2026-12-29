@@ -10,7 +10,11 @@ def verify_start():
     cfg=read(LOCKED)
     assert signature()==cfg['signatures'] and sha(ROOT/'reference/dev_reference.npz')==cfg['reference']
     assert read(START)['sha256']==cfg['cohort']
-    assert read(A0/'gate.json')['physics'] and read(ROOT/'A0.receipt.json')['remote_verified']
+    gate0=read(A0/'gate.json');proof=read(ROOT/'A0.receipt.json')
+    assert gate0['physics'] and gate0['protocol']==sha(HERE/'protocol.yaml')
+    assert proof['remote_verified'] and proof['local_verified'] and proof['gate']==sha(A0/'gate.json')
+    if (HISTORY/'prior.json').exists():
+        assert read(HISTORY/'reassessed.json')['protocol']==gate0['protocol'] and QUEUE.exists()
     assert set(clean_bank()['source']).isdisjoint(set(bank('train')['source']))
     test=read(STAGE/'smoke'/H/'passed.json')
     assert test['resume_exact'] and test['code']==signature()
@@ -106,6 +110,25 @@ def update(q,id,gate,c):
     put(HISTORY/(id+'.json'),rec)
     put(QUEUE,q)
     return q
+def fresh_plan(q,metrics=None):
+    """Avoid exact replay of the same parent, mode, repair and training seed after rollback."""
+    mode=q['mode']
+    used=[r['changed'] for r in q['jobs'] if r['init']==q['source'] and r['mode']==mode]
+    if q['repairs'] not in used:return True
+    best=q['best'][mode];q['source']=best['id']
+    if metrics is None:metrics=read(SH/best['id']/'gate.json')
+    base=best['repairs']
+    excluded=list(q['tried'])+base
+    for r in q['jobs']:
+        if r['mode']==mode and r['init']==q['source'] and r['changed'][:-1]==base and r['changed']:
+            excluded.append(r['changed'][-1])
+    fix=diagnosis(metrics,excluded)
+    if not fix:
+        q['needs_audit']=True
+        return False
+    q.update(repairs=base+[fix],pending_change=True,stalls=0)
+    q['tried'].append(fix)
+    return True
 def dispatch():
     lease(600)
     mode='bare' if H=='A' else 'passive'
@@ -122,6 +145,11 @@ def dispatch():
             if peers.get('main_done',False):q['complete']=True;put(QUEUE,q);break
             status('waiting_matched_budget',added=q['added'])
             time.sleep(30);continue
+        if not fresh_plan(q):
+            examine(q['source'],q['mode'])
+            put(QUEUE,q)
+            break
+        put(QUEUE,q)
         i=q['next_id'];mode=q['mode'];job=f'{q["branch"]}-{i:03}-{mode}'
         dest=STAGE/'checkpoints'/H/job
         mode_cfg=config(mode,q['seed'],q['repairs'])
