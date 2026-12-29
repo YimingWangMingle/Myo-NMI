@@ -1,0 +1,8 @@
+#!/bin/sh
+# One process per host in a mirrored workspace.
+set -eu
+test "$#" = 1 && test "$1" = --resume || exit 2
+umask 077
+cd "$(dirname "$0")/../.."
+export ANKLE_RUN="$PWD" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+exec python -B src/ankle_smat/dispatch.py --resume

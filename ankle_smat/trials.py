@@ -163,10 +163,12 @@ def summarize(e,v,z,n,k,mode,idx,b):
     h['errors']=gate(h);h['strict']=not h['errors']
     return h,ankle
 
-def simulate(mode,idx,split='wide',seconds=90):
+def simulate(mode,idx,split='wide',seconds=90,*,starts=None,policy=None,speed_input=None):
     h,an=host()
     _,weights=h.inputs()
-    b=bank(split); e=environment(mode,b); e.reset(idx)
+    b=bank(split) if starts is None else starts
+    if policy is not None:weights=policy
+    e=environment(mode,b); e.reset(idx)
     m,d=e.m,e.d
     feet=foot_ids(m)
     ankle=[m.joint('ankle_angle_'+s).id for s in 'rl']
@@ -182,7 +184,9 @@ def simulate(mode,idx,split='wide',seconds=90):
     phase=Phase()
     def snapshot(t):
         v['time'][t]=d.time;v['qpos'][t]=d.qpos;v['qvel'][t]=d.qvel;v['act'][t]=d.act
-        v['obs'][t]=e.observe();v['vgrf_N'][t]=vertical(m,d,feet)
+        v['obs'][t]=e.observe()
+        if speed_input is not None:v['obs'][t,64]=speed_input
+        v['vgrf_N'][t]=vertical(m,d,feet)
         v['muscle_force_N'][t]=d.actuator_force
         pel=d.body('pelvis')
         v['points'][t,0]=pel.xpos
