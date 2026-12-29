@@ -25,7 +25,7 @@ class Check(unittest.TestCase):
         original=lane.collect(task)
         for i in [1,2,3,4,5]:
             np.testing.assert_array_equal(base[i],original[i])
-        for key in LIMITS:
+        for key in set(LIMITS)-{'focus_starts'}:
             x=lane.collect((0,recipe([key]),*task[2:]))
             for i in [1,2,3]:np.testing.assert_array_equal(x[i],base[i])
             np.testing.assert_array_equal(x[4][:,[0,2,3,4]],base[4][:,[0,2,3,4]])
@@ -35,8 +35,27 @@ class Check(unittest.TestCase):
             self.assertLess(delta[mask],0.)
             self.assertEqual(np.count_nonzero(delta),1)
             self.assertTrue(np.all(x[4][:,1]<=base[4][:,1]))
+    def test_focus(self):
+        import focus
+        rows=[[dict(index=i,init_hash=i,train_only=True,selection=False,mode='bare',elapsed_s=2.,
+            fall=i<10,initial_over=i==0) for i in range(96)] for _ in range(3)]
+        rows[2][1]['fall']=False
+        self.assertEqual(focus.repeated_failures(rows),list(range(2,10)))
+        rows[2][5]['selection']=True
+        self.assertRaises(ValueError,focus.repeated_failures,rows)
+        c=cfg(dict(mode='bare',seed=5601,repairs=['stratify','revisit']))
+        c['focus_order']=[0,2,3,14,20,21,37]
+        e=Loading('bare')
+        ordinary=[]
+        for lane in range(8):
+            e.lane=lane;e.resets=0;e.seen=[];e.lengths=[];e.rng=np.random.default_rng([771,lane])
+            for t in range(24):
+                e.reset(c,90)
+                if (t+lane)%2:ordinary.append(e.i)
+                else:self.assertIn(e.i,c['focus_order'])
+        self.assertEqual(sorted(ordinary),list(range(96)))
     def test_restore(self):
-        c=cfg(dict(mode='bare',seed=5601,repairs=['revisit']+list(LIMITS)))
+        c=cfg(dict(mode='bare',seed=5601,repairs=['revisit']+[k for k in LIMITS if k!='focus_starts']))
         w=actor_weights(A0/'checkpoints/human.npz')
         task=(2,c,w,np.full(26,.012,np.float32),None,5)
         e=Loading('bare')

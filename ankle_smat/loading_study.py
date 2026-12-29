@@ -1,7 +1,7 @@
 """A1 diagnostic of stance and event timing after the original reward and reset studies."""
 from coverage_study import *
-import copy
-LIMITS=dict(support_knee=dict(weight=2.0,scale_deg=10.,minimum_BW=.2),
+import copy,focus
+LIMITS=dict(focus_starts=dict(interval=2),support_knee=dict(weight=2.0,scale_deg=10.,minimum_BW=.2),
             load_curve=dict(weight=2.5,scale_BW=.4),
             half_stride=dict(weight=.25,scale=.14),
             ankle_excitation=dict(weight=.85,lead_s=.08,margin=.28,scale=.1))
@@ -16,7 +16,19 @@ def track(state,force,t):
     return hit
 class Loading(Coverage):
     def reset(self,c,horizon):
-        super().reset(c,horizon)
+        order=c.get('focus_order')
+        index=focus.choose(order,self.resets,self.lane,LANES) if order else None
+        if order and index is None and 'stratify' in c['repair']:
+            index=c['order'][(self.resets//2*LANES+self.lane)%96]
+        if index is None:
+            super().reset(c,horizon)
+        else:
+            rng=self.rng
+            rng.integers(96)
+            self.rng=Pick(index)
+            try:
+                super().reset(dict(c,repair=[k for k in c['repair'] if k!='stratify']),horizon)
+            finally:self.rng=rng
         e=self.e
         self.timing=dict(count=np.zeros(2,dtype=int),on=vertical(e.m,e.d,self.feet)>=S['contact_N'],
                          last=self.anchor.copy(),previous=None)
@@ -34,6 +46,7 @@ class Loading(Coverage):
         ids=np.rint(np.clip((t-self.timing['last'])/self.period,0.,1.)*100).astype(int)
         bw=F/e.mg
         for name,h in self.c['loading'].items():
+            if name=='focus_starts':continue
             weight=h['weight']
             if name=='support_knee':
                 knee=-np.degrees(d.qpos[[11,28]])
@@ -61,6 +74,10 @@ def cfg(q):
     if len(keys)!=len(set(keys)):raise ValueError('duplicate')
     c=configuration(dict(q,repairs=[k for k in keys if k not in LIMITS]))
     c.update(repair=keys,loading={k:LIMITS[k] for k in keys if k in LIMITS},loading_code=sha(__file__))
+    if 'focus_starts' in keys:
+        if q['mode']!='bare' or H!='A':raise ValueError('unassisted only')
+        proof=focus.register(STAGE/'support/A/landing',HISTORY/'focus.json')
+        c.update(focus_order=focus.draw_order(proof,c['seed']),focus_proof=proof)
     return c
 def review(folder):
     g=read(folder/'gate.json')
@@ -92,7 +109,8 @@ def review(folder):
     # Reference values use the exact first 100 ms of a mean human cycle converted to percent.
     aim=[float(np.interp(np.arange(6)*100*ref['scalars'][j,0]/(120*HZ),np.arange(101),ref['curves'][j,1]).mean()) for j in (0,1)]
     knee=med('knees');cad=med('cad')
-    why=dict(support_knee=bool(eligible and np.max(aim-knee)>ref['tol'][1]),
+    why=dict(focus_starts=bool(g['mode']=='bare' and g['startup_falls']>=3 and (HISTORY/'focus.json').exists()),
+             support_knee=bool(eligible and np.max(aim-knee)>ref['tol'][1]),
              load_curve=bool(eligible and (np.max(med('rmse_touch_BW'))>ref['tol'][3] or g.get('over',[0]*7)[3])),
              half_stride=bool(g['alternating_errors'] or (eligible and np.max(abs(cad-ref['scalars'][:,0]))>ref['tol'][4])),
              ankle_excitation=bool(g['hard']>0 and not g['force_errors']))
@@ -106,6 +124,8 @@ def propose(q,d):
 def record(q):
     best=q['best'][q['mode']]
     d=review(SH/best['id'])
+    if d['support']['focus_starts']:
+        d['focus']=focus.register(STAGE/'support/A/landing',HISTORY/'focus.json')
     f=propose(q,d)
     put(HISTORY/f"loading-{q['next_id']:03}.json",dict(d,next_factor=f,source=best['id']))
     if not f:
