@@ -1,0 +1,421 @@
+{
+  "version": "ankle-1.0",
+  "base": "94d8a412f4325c2d833fe1afb37bd5e4a8913c7a",
+  "smat": "b147cf20c1e3541a7786a5aa0304e125c213575e",
+  "mode": "simulation_only",
+  "environment": {
+    "python": "3.12",
+    "mujoco": "3.4.0",
+    "numpy": "2.2.6",
+    "torch": "2.9.0+cpu",
+    "decisions_Hz": 50,
+    "physics_Hz": 1200,
+    "seconds": 90,
+    "init": "moving_once",
+    "legacy_speed_feature": 1.25,
+    "target_m_s": 0.9,
+    "terrain": "expand flat grid 2x longitudinal, 3x lateral, preserve spacing",
+    "model": "26muscle_baseline",
+    "hardware": "v1.1",
+    "order": "RL",
+    "strength_order": "LR",
+    "H1_extra": 7995392,
+    "H1_parent": 151552,
+    "normalizer": "identity; sensors / current model weight; tanh(dy), tanh(4*vy_filtered)"
+  },
+  "split": {
+    "train": 96,
+    "wide": 24,
+    "challenge": 12,
+    "formal": 30,
+    "phase_strata": 6,
+    "short_indices": "first bank index per phase sixth",
+    "short_s": [
+      5,
+      30
+    ],
+    "one_record": true,
+    "holdout": "seal through A4; batch once after complete candidate freeze; no reuse",
+    "H1_history": "wide previously selected; challenge new to H1 training, historically evaluated by H2"
+  },
+  "gates": {
+    "development": [
+      22,
+      24
+    ],
+    "formal": [
+      27,
+      30
+    ],
+    "max_hard": 0,
+    "strict": {
+      "no_fall": true,
+      "pelvis_min_m": 0.7,
+      "speed_m_s": [
+        0.81,
+        0.99
+      ],
+      "abs_end_lateral_m": 1,
+      "window_s": 5,
+      "steady_from_s": 10,
+      "contact_N": 20,
+      "debounce_s": 0.04,
+      "footfall": "alternating sides plus both onsets in every rolling 5 s",
+      "no_reset": true,
+      "no_out_of_bounds": true,
+      "finite": true,
+      "ankle_limit": "compiled ROM, audit soft constraint overshoot at all substeps",
+      "ankle_numerical_tolerance_rad": 1e-8,
+      "request_and_force_N": [
+        0,
+        100
+      ],
+      "stroke_fraction": [
+        0,
+        0.3
+      ],
+      "overlimit_tol": 1e-8,
+      "at_limit_is_violation": false
+    },
+    "human": {
+      "dataset": "10.6084/m9.figshare.c.5897423.v1",
+      "condition": "Preferred walking",
+      "table2_trial": 5,
+      "speed_m_s": 0.9,
+      "self_selected": [
+        "step_length",
+        "step_frequency",
+        "step_width"
+      ],
+      "development_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "independent_ids": [
+        8,
+        9,
+        10
+      ],
+      "independent_min": 3,
+      "stance": "ipsilateral heel strike to ipsilateral heel strike",
+      "phase_points": 101,
+      "primary_s": [
+        10,
+        90
+      ],
+      "early_s": [
+        0,
+        10
+      ],
+      "components": [
+        "hip_deg",
+        "knee_deg",
+        "ankle_deg",
+        "vGRF_BW",
+        "cadence_spm",
+        "step_length_per_leg",
+        "stance_fraction"
+      ],
+      "secondary": [
+        "width",
+        "toe_clearance",
+        "double_support",
+        "ankle_push_time",
+        "ankle_power",
+        "slip",
+        "activation_timing"
+      ],
+      "sides": "worse",
+      "aggregate": "cycles within participant/episode first",
+      "tolerance": "p90 linear leave-one-person-out dev-only",
+      "gate": "median of strict episodes per metric <= locked tolerance; report exceedance",
+      "missing": "PROVISIONAL",
+      "emg_validation": false
+    },
+    "benefit": {
+      "metric": "integral(sum(act**2)*dt)/forward_distance",
+      "reduction_pct": "100*(1-candidate/baseline)",
+      "match": "same initial condition, both strict, positive distance",
+      "speed_diff_m_s": 0.03,
+      "seeds": [
+        5601,
+        5602,
+        5603
+      ],
+      "minimum_pairs_per_seed": 10,
+      "bootstrap": 10000,
+      "bootstrap_seed": 5601,
+      "confidence": 0.95,
+      "unit": "matched start, shared across seeds, conditional on recording",
+      "ci_lower_gt": 0,
+      "positive_seeds_min": 2,
+      "strict_nondecrease": true,
+      "falls_nonincrease": true,
+      "require_stability_and_gait": true
+    }
+  },
+  "A0": {
+    "regression": [
+      7,
+      7
+    ],
+    "closed_loop": [
+      "bare",
+      "mass",
+      "passive",
+      "constant",
+      "pulse",
+      "phase"
+    ],
+    "scans_deg": [
+      -20,
+      -10,
+      0,
+      10,
+      14.6,
+      15,
+      20
+    ],
+    "targets_N": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "pulse_N": [
+      40,
+      100
+    ],
+    "hold_s": 1,
+    "phase_fraction": [
+      0.3,
+      0.55
+    ],
+    "cycle_s": 1.02,
+    "amplitude_N": 40,
+    "pair_error_N": 0.01,
+    "moment_abs_Nm": 0.05,
+    "moment_relative": 0.02,
+    "amplitude_min_N": 1,
+    "noise_ratio_gt": 10,
+    "hardware_claim": false
+  },
+  "A1": {
+    "conditions": [
+      "bare",
+      "mass",
+      "passive"
+    ],
+    "required": [
+      "bare",
+      "passive"
+    ],
+    "A": "sequential",
+    "B": "direct H1 to passive equal budget",
+    "durations_s": [
+      5,
+      30,
+      90
+    ],
+    "inputs": 67,
+    "outputs": 26
+  },
+  "A2": {
+    "freeze": "A1 wearer",
+    "inputs": 12,
+    "outputs": 2,
+    "required": [
+      "passive",
+      "nominal"
+    ],
+    "all": [
+      "bare",
+      "mass",
+      "passive",
+      "phase",
+      "nominal"
+    ],
+    "primary": [
+      "nominal",
+      "passive"
+    ],
+    "secondary": [
+      "nominal",
+      "phase"
+    ],
+    "without_gain": "exploratory A3 only if stable and gait passes after diagnosis"
+  },
+  "A3": {
+    "human_steps": 50000,
+    "exo_steps": 100000,
+    "sequence": [
+      "human",
+      "exo"
+    ],
+    "control": "exo only same aligned total",
+    "cross": [
+      "old_old",
+      "new_old",
+      "old_new",
+      "new_new",
+      "new_passive"
+    ],
+    "rollback": "both incl normalization",
+    "primary": [
+      "new_new",
+      "exo_only"
+    ],
+    "default_if_gain_fails": "A2"
+  },
+  "A4": {
+    "freeze": "selected A3 human",
+    "muscles": [
+      "gastroc",
+      "soleus"
+    ],
+    "scale": "active force only",
+    "knots_s": [
+      0,
+      20,
+      50,
+      60,
+      90
+    ],
+    "min_LR": {
+      "normal": [
+        1,
+        1
+      ],
+      "mild": [
+        0.98,
+        0.95
+      ],
+      "mirror": [
+        0.95,
+        0.98
+      ],
+      "both": [
+        0.95,
+        0.95
+      ]
+    },
+    "recovery_fraction": 0.65,
+    "primary": "mild",
+    "context_extra_inputs": 2,
+    "controls": [
+      "passive",
+      "nominal",
+      "robust",
+      "correct",
+      "fixed",
+      "swapped"
+    ],
+    "ordered_comparisons": [
+      "fixed",
+      "robust",
+      "passive"
+    ],
+    "window_s": [
+      20,
+      90
+    ],
+    "also_s": [
+      [
+        0,
+        90
+      ],
+      [
+        50,
+        60
+      ],
+      [
+        60,
+        90
+      ]
+    ],
+    "all_three_needed": true
+  },
+  "ppo": {
+    "steps_request": 250000,
+    "rollout": 4096,
+    "aligned_steps": 253952,
+    "horizon": 512,
+    "batch": 512,
+    "epochs": 8,
+    "clip": 0.2,
+    "gamma": 0.99,
+    "gae": 0.95,
+    "kl": 0.015,
+    "grad_norm": 0.5,
+    "lr_h": 0.000005,
+    "lr_e": 0.00003,
+    "lr_value": 0.0005,
+    "anneal_A3": 0.25,
+    "base_reward_weights": {
+      "survival": 1,
+      "speed": 4,
+      "lateral": 1.2,
+      "lateral_velocity": 25,
+      "heading": 1.2,
+      "tracking": 1,
+      "stance": 0.25,
+      "activation": 0.01,
+      "smooth": 0.02,
+      "fall": 0.5,
+      "exo_effort": 0.01,
+      "exo_slew": 0.02,
+      "saturation": 0.05
+    },
+    "plateau": 3,
+    "repair_directions_before_audit": 3,
+    "branches": [
+      "startup",
+      "drift",
+      "gait",
+      "saturation",
+      "optimization"
+    ]
+  },
+  "resources": {
+    "servers": [
+      "A",
+      "B"
+    ],
+    "threads": 1,
+    "cores": "min(affinity,cpuset,cgroup quota)",
+    "target": 1,
+    "window_s": 60,
+    "diagnose_below": 0.95,
+    "no_spin": true,
+    "require_active_lease": true,
+    "renew": false,
+    "shared_checkpoint_writers": 1,
+    "minimum_free_GiB": 8,
+    "render_training": false,
+    "monitor": "project only"
+  },
+  "delivery": {
+    "video": [
+      "h264",
+      "yuv420p"
+    ],
+    "meeting_s": [
+      30,
+      45
+    ],
+    "full_s": 90,
+    "selection": "near median common completion, otherwise longest real failure",
+    "offline": true,
+    "formal_after": "A4",
+    "branch": "feature/ankle-smat-a0-a4",
+    "require_local_verified": true,
+    "require_remote_sha": true
+  }
+}

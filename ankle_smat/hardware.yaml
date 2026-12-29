@@ -1,0 +1,103 @@
+{
+  "subject_id": "simulation-default",
+  "hardware_validated": false,
+  "units": "mm, s, N, kg unless noted",
+  "parameters": {
+    "total_kg": [
+      1.04,
+      "design v1.1"
+    ],
+    "payload_per_side_kg": [
+      {
+        "pack": 0.32,
+        "band": 0.08,
+        "brace": 0.12
+      },
+      "design; fixed box inertias, left lateral COM mirrored"
+    ],
+    "cuff_N_per_mm": [
+      4,
+      "assumption",
+      [
+        3.2,
+        4.8
+      ]
+    ],
+    "heel_offset_mm": [
+      21,
+      "design",
+      [
+        11,
+        31
+      ]
+    ],
+    "anchor_location": [
+      "read from private installation_reference, neutral ankle frame",
+      "example geometry, not calibrated"
+    ],
+    "standing_length": [
+      "distance between anchors in stand",
+      "model-derived"
+    ],
+    "slack_mm": [
+      0,
+      "assumed by v1.1; no extra payout"
+    ],
+    "damping": [
+      "no separate viscous term",
+      "unmeasured"
+    ],
+    "friction": [
+      "no cable friction in v1.1, ground from compiled XML",
+      "assumption"
+    ],
+    "delay": [
+      "no explicit transport delay, 20 ms held command",
+      "assumption"
+    ],
+    "per_side_cap_N": [
+      100,
+      "v1.1 reports peak measurement; no raw calibration or rating"
+    ],
+    "stroke_max_fraction": [
+      0.3,
+      "design"
+    ],
+    "contraction_mm_s": [
+      300,
+      "assumption",
+      [
+        100,
+        600
+      ]
+    ],
+    "release_mm_s": [
+      500,
+      "assumption",
+      [
+        100,
+        800
+      ]
+    ],
+    "power_off": [
+      "not modelled; cannot equate to zero command",
+      "unknown"
+    ],
+    "human_stature": [
+      "not measured",
+      "unknown"
+    ],
+    "leg_length": [
+      "neutral hip-to-ankle distance",
+      "model estimate"
+    ],
+    "muscle_strength": [
+      "compiled actuator gains",
+      "SMAT model"
+    ],
+    "sensors": [
+      "q, dq, foot contacts, stroke and previous force/request in right-left pairs",
+      "simulation assumption"
+    ]
+  }
+}
