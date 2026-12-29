@@ -82,11 +82,12 @@ def foot_ids(m):
             if m.body(m.geom_bodyid[i]).name in [b+'_'+s for b in ('calcn','toes','talus')]}
 
 def vertical(m,d,feet):
+    # The fixed plane lives on a welded child of world. Count it and the heightfield.
     total=np.zeros(2); wrench=np.empty(6)
     for i,c in enumerate(d.contact):
         a,b=c.geom
-        if a in feet and m.geom_bodyid[b]==0:side,sgn=feet[a],-1.
-        elif b in feet and m.geom_bodyid[a]==0:side,sgn=feet[b],1.
+        if a in feet and m.body_weldid[m.geom_bodyid[b]]==0:side,sgn=feet[a],-1.
+        elif b in feet and m.body_weldid[m.geom_bodyid[a]]==0:side,sgn=feet[b],1.
         else:continue
         mj.mj_contactForce(m,d,i,wrench)
         total[side]+=sgn*(c.frame[2::3]@wrench[:3])

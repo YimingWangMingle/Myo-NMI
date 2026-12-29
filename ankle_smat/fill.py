@@ -14,7 +14,7 @@ def descendants(pid):
     except (OSError,IndexError):return {}
 def branch_cpu():
     total=0
-    for session in ['ankle_a1train','ankle_a1base','ankle_a1smoke']:
+    for session in ['ankle_a1train','ankle_a1base','ankle_a1smoke','ankle_reassess']:
         p=subprocess.run(['tmux','list-panes','-t',session,'-F','#{pane_pid}'],text=True,capture_output=True)
         if p.returncode==0:
             for pid in p.stdout.split():total+=sum(descendants(int(pid)).values())
@@ -79,7 +79,11 @@ def main():
                     done+=f.result()['ticks']
                     del pending[f]
             heartbeat=ROOT/'ops/cluster.json'
-            if allowed and heartbeat.exists() and time.time()-read(heartbeat)['at']<180:
+            if allowed and heartbeat.exists():
+                hb=read(heartbeat)
+                if not (hb.get('both') and 0<=time.time()-hb['at']<180 and hb['free_min']>=8 and hb['remaining']>600):
+                    time.sleep(5)
+                    continue
                 while queue and len(pending)<allowed:
                     job=queue.pop(0);key=(job[0],job[4])
                     if key in pending.values() or (job[0]/f'{job[4]:02}.json').exists():continue

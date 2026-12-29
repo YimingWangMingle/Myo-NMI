@@ -1,5 +1,5 @@
 {
-  "version": "ankle-1.0",
+  "version": "ankle-1.1",
   "base": "94d8a412f4325c2d833fe1afb37bd5e4a8913c7a",
   "smat": "b147cf20c1e3541a7786a5aa0304e125c213575e",
   "mode": "simulation_only",
@@ -65,7 +65,7 @@
       "no_out_of_bounds": true,
       "finite": true,
       "ankle_limit": "compiled ROM, audit soft constraint overshoot at all substeps",
-      "ankle_numerical_tolerance_rad": 1e-8,
+      "ankle_numerical_tolerance_rad": 1e-08,
       "request_and_force_N": [
         0,
         100
@@ -74,7 +74,7 @@
         0,
         0.3
       ],
-      "overlimit_tol": 1e-8,
+      "overlimit_tol": 1e-08,
       "at_limit_is_violation": false
     },
     "human": {
@@ -354,8 +354,8 @@
     "gae": 0.95,
     "kl": 0.015,
     "grad_norm": 0.5,
-    "lr_h": 0.000005,
-    "lr_e": 0.00003,
+    "lr_h": 5e-06,
+    "lr_e": 3e-05,
     "lr_value": 0.0005,
     "anneal_A3": 0.25,
     "base_reward_weights": {
@@ -417,5 +417,20 @@
     "branch": "feature/ankle-smat-a0-a4",
     "require_local_verified": true,
     "require_remote_sha": true
+  },
+  "correction": {
+    "previous": "ankle-1.0",
+    "scope": "count both fixed terrain and ground-plane contacts in vertical GRF and gait events",
+    "upstream": "sum all foot contacts welded to world, same sign convention",
+    "unchanged": [
+      "joint limits",
+      "thresholds",
+      "sensors",
+      "training reward",
+      "physics",
+      "starts",
+      "human tolerances"
+    ],
+    "required": "replay all impacted comparisons and rerank retained policies"
   }
 }

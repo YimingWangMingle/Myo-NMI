@@ -45,6 +45,30 @@ class Acceptance(unittest.TestCase):
             with self.assertRaises(ValueError):bank(name)
         self.assertEqual([len(bank(k)['state']) for k in ('train','wide','challenge')],[96,24,12])
     def test_cpu(self):self.assertEqual(cpus('0-3,5,8-9'),{0,1,2,3,5,8,9})
+    def test_welded_plane(self):
+        h,_=host();b,w=h.inputs();e=environment('bare',b);e.reset(1);m=e.m;d=e.d
+        feet=foot_ids(m);grf=[];res=[]
+        gid=m.geom('ground-plane').id
+        self.assertNotEqual(m.geom_bodyid[gid],0)
+        self.assertEqual(m.body_weldid[m.geom_bodyid[gid]],0)
+        self.assertTrue(any(gid in c.geom for c in d.contact))
+        for i in range(250):
+            force=vertical(m,d,feet).sum()
+            grf.append(force)
+            # Account for the actual, slightly tilted pelvis translation axis.
+            z=d.xaxis[m.joint('pelvis_ty').id]
+            rhs=d.qfrc_constraint[m.joint('pelvis_ty').dofadr[0]]
+            w6=np.empty(6);world=np.zeros(3)
+            for n,c in enumerate(d.contact):
+                a,b=c.geom
+                if (a in feet)==(b in feet):continue
+                mj.mj_contactForce(m,d,n,w6)
+                world+=((1. if b in feet else -1.)*c.frame.reshape(3,3).T@w6[:3])
+            self.assertAlmostEqual(force,world[2],7)
+            res.append(abs(rhs-z@world))
+            e.step(h.actor(w,e.observe()),np.zeros(2))
+        self.assertLess(max(res),1.e-6)
+        self.assertTrue(.90<np.mean(grf)/e.mg<1.10)
     def test_contact_order(self):
         h,_=host();e=environment('passive',bank('train'));e.reset(1)
         self.assertEqual(e.observe().shape,(67,))

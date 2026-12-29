@@ -5,7 +5,7 @@ from film import *
 from resources import lease,capacity
 import multiprocessing as mp
 OUT=A0/'anatomy'
-I=5
+I=int(os.environ.get("ANKLE_DEMO_INDEX","9"))
 source=paths('phase',I)
 BLUEGREEN=(0.00,.94,.87,1.)
 AMBER=(1.,.62,.03,1.)
