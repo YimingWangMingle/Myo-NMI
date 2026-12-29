@@ -1,7 +1,8 @@
 """A1 diagnostic of stance and event timing after the original reward and reset studies."""
 from coverage_study import *
 import copy,focus
-LIMITS=dict(focus_starts=dict(interval=2),support_knee=dict(weight=2.0,scale_deg=10.,minimum_BW=.2),
+LIMITS=dict(focus_starts=dict(interval=2),swing_braking=dict(weight=1.5,lead_s=.06,scale_deg=10.),
+            support_knee=dict(weight=2.0,scale_deg=10.,minimum_BW=.2),
             load_curve=dict(weight=2.5,scale_BW=.4),
             half_stride=dict(weight=.25,scale=.14),
             ankle_excitation=dict(weight=.85,lead_s=.08,margin=.28,scale=.1))
@@ -48,7 +49,14 @@ class Loading(Coverage):
         for name,h in self.c['loading'].items():
             if name=='focus_starts':continue
             weight=h['weight']
-            if name=='support_knee':
+            if name=='swing_braking':
+                idx=[11,28];v=d.qvel[idx]
+                predicted=-np.degrees(d.qpos[idx]+h['lead_s']*np.maximum(0.,v))
+                gap=np.maximum(0.,self.curve[:,1,0]-predicted)/h['scale_deg']
+                # Only unweighted, extending knees. The reference is fixed, never a future frame.
+                use=(F<S['contact_N'])&(v>0.)
+                terms[5]-=weight*np.sum(use*np.minimum(3.,gap*gap))/HZ
+            elif name=='support_knee':
                 knee=-np.degrees(d.qpos[[11,28]])
                 gap=(knee-self.curve[[0,1],1,ids])/h['scale_deg']
                 loaded=bw>=h['minimum_BW']
@@ -93,16 +101,17 @@ def review(folder):
                 hit=v['hit'];q=v['qpos'];F=v['vgrf_N']/(9.81*r['mass_kg'])
                 touch=v['obs'][:,60:64].reshape(-1,2,2).sum(1)
                 rec['rmse_touch_BW']=np.sqrt(np.mean((touch[500:]-F[500:])**2,axis=0))
-                knees=[];peaks=[];cad=[]
+                knees=[];peaks=[];cad=[];swing=[]
                 for j in [0,1]:
                     loc=np.flatnonzero(hit[500:,j])+500
                     loc=loc[loc+5<len(q)]
                     if len(loc)<2:break
                     knee=-np.degrees(q[loc[:,None]+np.arange(6),11+j*17])
                     knees.append(knee.mean())
+                    swing.append(float(-np.degrees(q[loc-3,11+17*j]).mean()))
                     peaks.append(np.max(F[loc[:,None]+[-1,0],j],axis=1).mean())
                     cad.append(120.*HZ/np.diff(loc).mean())
-                if len(cad)==2:rec.update(knees=knees,peaks=peaks,cad=cad)
+                if len(cad)==2:rec.update(knees=knees,peaks=peaks,cad=cad,swing=swing)
         rows.append(rec)
     eligible=[r for r in rows if 'knees' in r]
     def med(k):return np.median([r[k] for r in eligible],axis=0) if eligible else None
@@ -110,12 +119,13 @@ def review(folder):
     aim=[float(np.interp(np.arange(6)*100*ref['scalars'][j,0]/(120*HZ),np.arange(101),ref['curves'][j,1]).mean()) for j in (0,1)]
     knee=med('knees');cad=med('cad')
     why=dict(focus_starts=bool(g['mode']=='bare' and g['startup_falls']>=3 and (HISTORY/'focus.json').exists()),
+             swing_braking=bool(eligible and np.min(med('swing'))<0. and np.max(aim-knee)>ref['tol'][1]),
              support_knee=bool(eligible and np.max(aim-knee)>ref['tol'][1]),
              load_curve=bool(eligible and (np.max(med('rmse_touch_BW'))>ref['tol'][3] or g.get('over',[0]*7)[3])),
              half_stride=bool(g['alternating_errors'] or (eligible and np.max(abs(cad-ref['scalars'][:,0]))>ref['tol'][4])),
              ankle_excitation=bool(g['hard']>0 and not g['force_errors']))
     return dict(code=sha(__file__),checkpoint=g['weights'],gate=sha(folder/'gate.json'),count=len(eligible),
-                knee_deg=knee,reference_knee_deg=aim,impact_BW=med('peaks'),cadence=cad,touch_BW=med('rmse_touch_BW'),
+                knee_deg=knee,knee_60ms_before_deg=med('swing'),reference_knee_deg=aim,impact_BW=med('peaks'),cadence=cad,touch_BW=med('rmse_touch_BW'),
                 reference_cadence=ref['scalars'][:,0],support=why,plan=LIMITS,rows=rows)
 def propose(q,d):
     done=q.setdefault('loading_tested',{}).setdefault(q['mode'],[])

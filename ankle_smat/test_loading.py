@@ -30,7 +30,7 @@ class Check(unittest.TestCase):
             for i in [1,2,3]:np.testing.assert_array_equal(x[i],base[i])
             np.testing.assert_array_equal(x[4][:,[0,2,3,4]],base[4][:,[0,2,3,4]])
             np.testing.assert_array_equal(x[-1]['state'],base[-1]['state'])
-            mask=dict(support_knee=5,load_curve=6,half_stride=6,ankle_excitation=10)[key]
+            mask=dict(swing_braking=5,support_knee=5,load_curve=6,half_stride=6,ankle_excitation=10)[key]
             delta=x[5]-base[5]
             self.assertLess(delta[mask],0.)
             self.assertEqual(np.count_nonzero(delta),1)
