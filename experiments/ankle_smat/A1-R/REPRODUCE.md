@@ -63,3 +63,9 @@ python -B src/wear.py validate-mass
 在 Mac 用 `python -B src/moments.py inputs/policy/latest.npz` 记录固定训练起点的膝关节力矩，用 `python -B src/test_response.py` 检验初态、输出层与物理一致性。力臂只用于测量。在 A 机的 `exchange/stride` 私有目录中按原名放入 B 机第 4、5、7 个周期候选的冻结权重、训练配置与完整评估摘要。三次源 SHA 必须与 Mac 备份相符。这些权重不再计入 A 机的新增训练步数。
 
 先在 A 机运行 `python -B src/response_run.py issue` 核对来源与训练许可，再运行 `python -B src/response_run.py`。旧策略完成当前候选后再交接。新搜索以原观测拟合承重相关的策略参数变化方向，不给策略增加相位、辅助输入或接管。使用 `python -B src/restore_response.py --resume --stop-after A1-R` 恢复本轮。B 机继续独立的整步周期实验。
+
+### 减小踝角超限与步频回归
+
+用 `python -B src/test_reserve.py`、`python -B src/test_ordinary.py`、`python -B src/test_tempo.py` 和 `python -B src/reserve_bridge.py test` 核对前向等价、训练与回归起点隔离、协方差、进程池任务序列化与原始物理状态。搜索只针对人体网络。训练用投影在进入 PPO 前折入权重，不在开发回放中调用。
+
+A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_run.py issue`、`src/reserve_bridge.py issue` 对应的 A 机许可。首次启动用 `python -B src/reserve_bridge.py`，其中保留已完成搜索分支的确定性恢复检查。普通起点横移变大时，A 机已完成对照可用 `python -B src/retain_service.py issue` 发放后续任务并以同名入口执行。B 机以已核验的 A 机第 24、26、28 个整步实验模型作父策略，分别读取 `exchange/tempo` 中的配置和 SHA。A 机签发 `src/tempo_run.py issue`，B 机用 `python -B src/tempo_run.py` 执行。相应的任一恢复命令只接受 `--resume --stop-after A1-R`，需具备已签发队列及原运行档案。
