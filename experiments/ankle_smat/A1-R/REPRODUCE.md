@@ -57,3 +57,9 @@ python -B src/wear.py validate-mass
 先验证服务器的 v1.4 接入、96 个训练初态的完整性和双机运动学一致性，保留原队列及完成的候选。A 机可用 `python -B src/idle.py authorize` 签发训练起点滚动搜索，用 `python -B src/stride_run.py issue` 签发整步周期实验，用 `python -B src/observer.py issue` 签发训练库独立回放。每次同步对应的队列文件后，在两端使用相应入口。新旧调度程序仅在完整候选边界交接。使用 `python -B src/resume_human.py --resume --stop-after A1-R` 恢复所在阶段。
 
 额外单测为 `python -B src/test_stride.py`。步相拟合只在训练时构建最后一层权重的低维搜索方向。模拟器只接受原 67 维观测和 26 路肌肉兴奋。搜索始终在训练初态进行。训练库内再留 6 个普通与 2 个困难起点比较候选，无法改善时保留原策略。优化器继承父策略 Adam 状态。实际 PPO 批次全部重新采集。训练库内留出的起点不具有正式独立测试意义。
+
+### 承重响应诊断
+
+在 Mac 用 `python -B src/moments.py inputs/policy/latest.npz` 记录固定训练起点的膝关节力矩，用 `python -B src/test_response.py` 检验初态、输出层与物理一致性。力臂只用于测量。在 A 机的 `exchange/stride` 私有目录中按原名放入 B 机第 4、5、7 个周期候选的冻结权重、训练配置与完整评估摘要。三次源 SHA 必须与 Mac 备份相符。这些权重不再计入 A 机的新增训练步数。
+
+先在 A 机运行 `python -B src/response_run.py issue` 核对来源与训练许可，再运行 `python -B src/response_run.py`。旧策略完成当前候选后再交接。新搜索以原观测拟合承重相关的策略参数变化方向，不给策略增加相位、辅助输入或接管。使用 `python -B src/restore_response.py --resume --stop-after A1-R` 恢复本轮。B 机继续独立的整步周期实验。
