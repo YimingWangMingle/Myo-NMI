@@ -51,3 +51,9 @@ python -B src/wear.py validate-mass
 ```
 
 完成首轮任务的工作区使用 A 机生成的 service.json。服务器本地入口为 `python -B src/local.py --status` 和 `python -B src/local.py --resume --stop-after A1-R`。暂停只影响本轮，执行 `python -B src/local.py --stop`。正在采样的 rollout 在边界保存，非正常中断则从最近完整边界重采。无设备未通过时拒绝穿戴阶段，已通过检查点必须重新从磁盘载入并通过全量开发复核。禁止自动进入 A2。
+
+### 整步周期与恢复补验
+
+先验证服务器的 v1.4 接入、96 个训练初态的完整性和双机运动学一致性，保留原队列及完成的候选。A 机可用 `python -B src/idle.py authorize` 签发训练起点滚动搜索，用 `python -B src/stride_run.py issue` 签发整步周期实验，用 `python -B src/observer.py issue` 签发训练库独立回放。每次同步对应的队列文件后，在两端使用相应入口。新旧调度程序仅在完整候选边界交接。使用 `python -B src/resume_human.py --resume --stop-after A1-R` 恢复所在阶段。
+
+额外单测为 `python -B src/test_stride.py`。步相拟合只在训练时构建最后一层权重的低维搜索方向。模拟器只接受原 67 维观测和 26 路肌肉兴奋。搜索始终在训练初态进行。训练库内再留 6 个普通与 2 个困难起点比较候选，无法改善时保留原策略。优化器继承父策略 Adam 状态。实际 PPO 批次全部重新采集。训练库内留出的起点不具有正式独立测试意义。
