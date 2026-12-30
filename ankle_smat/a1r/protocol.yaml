@@ -1,0 +1,134 @@
+{
+  "Hz": [
+    1200,
+    50
+  ],
+  "base": "7aac647344e51e025e7e0140cecdec9aa678e0a6",
+  "command_N": [
+    0,
+    0
+  ],
+  "conditions": {
+    "2": "bare",
+    "3": "mass",
+    "5": "passive"
+  },
+  "curriculum": "Mass-only direct full 1.04 kg if intermediate inertia scaling cannot be verified. No device optimization.",
+  "dev": 24,
+  "device": "v1.4",
+  "evaluation": "ankle-1.1",
+  "excitation": 26,
+  "gate": {
+    "abs_end_lateral_m": 1,
+    "ankle_limit": "compiled ROM, audit soft constraint overshoot at all substeps",
+    "ankle_numerical_tolerance_rad": 1e-08,
+    "at_limit_is_violation": false,
+    "contact_N": 20,
+    "debounce_s": 0.04,
+    "finite": true,
+    "footfall": "alternating sides plus both onsets in every rolling 5 s",
+    "no_fall": true,
+    "no_out_of_bounds": true,
+    "no_reset": true,
+    "overlimit_tol": 1e-08,
+    "pelvis_min_m": 0.7,
+    "request_and_force_N": [
+      0,
+      100
+    ],
+    "speed_m_s": [
+      0.81,
+      0.99
+    ],
+    "steady_from_s": 10,
+    "stroke_fraction": [
+      0,
+      0.3
+    ],
+    "window_s": 5
+  },
+  "hard_max": 0,
+  "inherited": 4063232,
+  "natural_min": 7,
+  "normalizer": "identity; sensors / current model weight; tanh(dy), tanh(4*vy_filtered)",
+  "observation": 67,
+  "per_action": 24,
+  "policy": "sequential-056-bare",
+  "ppo": {
+    "aligned_steps": 253952,
+    "batch": 512,
+    "clip": 0.2,
+    "epochs": 8,
+    "gae": 0.95,
+    "gamma": 0.99,
+    "grad_norm": 0.5,
+    "horizon": 512,
+    "kl": 0.015,
+    "rollout": 4096
+  },
+  "reference": "7 development subjects, shared reward and selection",
+  "rule": "Single frozen policy per condition. Exact medians of worse sides, complete cases only. Independent aggregate and full reload required. No automatic A2.",
+  "scope": "A1-R",
+  "screen_dev": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20
+  ],
+  "screen_seconds": [
+    5,
+    30
+  ],
+  "screen_train": [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80
+  ],
+  "sealed": [
+    "30 formal starts",
+    "3 independent people"
+  ],
+  "search": [
+    "training reward",
+    "BC",
+    "CEM horizon and residual basis",
+    "train reset distribution",
+    "Adam learning rate",
+    "PPO KL early stop",
+    "seed",
+    "regularization"
+  ],
+  "seconds": 90,
+  "seed": 142056,
+  "source_steps": 8146944,
+  "speed": 0.9,
+  "stages": [
+    "R0_baseline",
+    "R1_recovery",
+    "R2_gait",
+    "R3_mass",
+    "R4_passive",
+    "final"
+  ],
+  "stop_after": "A1-R",
+  "strict_min": 22,
+  "tol": [
+    17.815625247833626,
+    7.458349876112402,
+    7.8093212065571045,
+    0.0711607535884208,
+    15.637243859955737,
+    0.12764279385309502,
+    0.02893737043345901
+  ],
+  "train": 96,
+  "trainable": [
+    "human_actor",
+    "human_critic"
+  ]
+}
