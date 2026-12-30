@@ -1,0 +1,27 @@
+{
+ "scope":"A0-R", "stop_after":"A0-R","forbid_training":true, "train_steps":0,
+ "base":"74a8d27dac1d58dcb4528171342154b6308f92fc", "evaluation":"ankle-1.1",
+ "python":"3.12","mujoco":"3.4.0","numpy":"2.2.6",
+ "policy":"sequential-056-bare","additional_steps":4063232,"source_steps":8146944,
+ "speed":0.9,"physics_Hz":1200,"control_Hz":50,"seconds":90,
+ "development_N":24,"formal":"sealed 30 starts, 3 independent participants","reference":"7 locked development participants, no fitting",
+ "observation":"67 raw normalized channels as pinned, sensor/BW, speed=.90, tanh(dy),tanh(4vy); 26 excitations 0.5+0.5*clip(actor,-1,1)",
+ "seed":"deterministic 0, no stochastic sampling",
+ "conditions":["11-bare","14-bare","14-mass","11-passive","14-passive","11-constant","14-constant","14-phase"],
+ "request":"06/07 both 40 N from t=0, 08 causal ankle-1.1 Phase.at confirmed contact, 40 N rectangular [0.30,0.55), default period 1.02 s",
+ "timing":"Euler; zero initial state; v1.4 predict from current velocity then commit once with accepted span. NO power-off model.",
+ "static":{"angles":["stand",-20,-10,0,10,14.6,15,20],"sequence":[0,20,40,60,80,100,80,60,40,20,0],"steps":[40,100],"hold_min_s":1,"hold_max_s":5,"stable_last_s":0.2,"stable_peak_to_peak_N_mm":0.001,"response":"10 and 90% of realized force excursion; sustained return tolerance G5","reset":"new state at each angle and sequence; 1s+ zero before steps; no reset within sequence"},
+ "dynamic":{"sources":["A0","A56"],"steps_Hz":1200,"anchor":"exact pinned angle around hinge in shank frame, B rigidly attached below, same shank and foot, A0 cross-check archived spans","profiles":["zero","repeat","constant","phase","hold","release","capacity"],"repeat":"independent deterministic zero test, excluded from hypothesis counts","phase":"40 N in [30,55)%, zero elsewhere","cycles":"same-side confirmed strikes from archived 50 Hz events. begin >=10s, period 0.55-1.8s","up":[0.30,0.425],"down":[0.425,0.55],"amplitude":100,"branches":"clone zero state on each eligible cycle; hold until 55%, release at 42.5%; separate full-trace constant 100 vs zero envelope","bin":0.05,"convergence":"full passive path plus 2x and 4x subdivided length ramps for any unexplained supply; report actuator, bone and exact boundary work separately"},
+ "gates":{
+ "G1":"original vendor module and runtime SHA-256, both hosts self-tests and adapters, unchanged weights and fingerprints, training steps 0",
+ "G2":{"q_dq_action_abs":1e-6,"strict":20,"identical_labels":24,"same_initial":24,"first_s":0.02},
+ "G3":{"installed_passive_N":0.1,"actual_active_range_N":[0,100],"epsilon_N":0.01,"v14_cap":"active only"},
+ "G4":{"force_abs_N":0.1,"force_rel":0.01,"torque_abs_Nm":0.05,"torque_rel":0.02,"pair_N":0.01,"passive_balance_J_per_interval":1e-7,"power":"driver minus work on body minus stored change minus dissipation; quantify accepted-step vs continuous work, account initial energy"},
+ "G5":{"cycles_min":10,"fraction_min":0.9,"min_N":1,"noise_factor":10,"return_abs_N":0.5,"return_rel":0.02,"both_paths":true},
+ "G6":{"episodes":192,"numeric":0,"terrain":0,"device":0,"human_rom_separate":true},
+ "G7":"verify raw and derived hashes, videos decode and inspect, Meeting.zip CRC, remote branch equals local"},
+ "walk":"locked ankle-1.1 gate, all contacts welded to world; 0.81-0.99 m/s, |y|<=1m, 90s, 5s alternation from 10s, every ankle substep. v14 cap on active only.",
+ "comparisons":[[1,2],[2,3],[3,5],[4,5],[6,7],[5,7],[5,8],[7,8]],"pair_speed_abs":0.03,
+ "selection":"common finishers of 04/05, 06/07 and 08 preferred. Minimize group sum |speed-median|/.03 + ||y|-median| for available complete pairs. Shortest real fall in 05 or 08 for failure, original time labeled.",
+ "resources":{"threads":1,"target":1.0,"low":0.95,"windows":2,"seconds":60,"retry":2,"shard":"even A, odd B; same-start groups; idle transfer only before claims"}
+}

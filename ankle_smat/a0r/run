@@ -1,0 +1,18 @@
+#!/bin/bash
+set -eu
+umask 077
+cd "$(dirname "$0")"
+if [ -f STOPPED_AFTER_A0R ]; then
+  cat STOPPED_AFTER_A0R
+  if [ "$#" -eq 1 ] && [ "$1" = "--status" ]; then exit 0; fi
+  echo "A0-R 已停止，禁止续跑或进入训练。" >&2
+  exit 3
+fi
+if [ "$#" -gt 0 ] && [ "$1" = "--status" ]; then
+  if [ -e logs/cluster.json ];then cat logs/cluster.json;else printf '%s\n' "Awaiting A0-R preflight";fi
+  exit 0
+fi
+test "$#" = 3 && test "$1" = "--resume" && test "$2" = "--stop-after" && test "$3" = "A0-R" || exit 2
+PY=../../ankle_smat/ankle-v1.1/tools/bin/python
+test -s lock.json && test -s plan.json && test -s protocol.yaml
+exec "$PY" -B ops/manage.py go
