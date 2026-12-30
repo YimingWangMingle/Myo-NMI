@@ -69,3 +69,11 @@ python -B src/wear.py validate-mass
 用 `python -B src/test_reserve.py`、`python -B src/test_ordinary.py`、`python -B src/test_tempo.py` 和 `python -B src/reserve_bridge.py test` 核对前向等价、训练与回归起点隔离、协方差、进程池任务序列化与原始物理状态。搜索只针对人体网络。训练用投影在进入 PPO 前折入权重，不在开发回放中调用。
 
 A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_run.py issue`、`src/reserve_bridge.py issue` 对应的 A 机许可。首次启动用 `python -B src/reserve_bridge.py`，其中保留已完成搜索分支的确定性恢复检查。普通起点横移变大时，A 机已完成对照可用 `python -B src/retain_service.py issue` 发放后续任务并以同名入口执行。B 机以已核验的 A 机第 24、26、28 个整步实验模型作父策略，分别读取 `exchange/tempo` 中的配置和 SHA。A 机签发 `src/tempo_run.py issue`，B 机用 `python -B src/tempo_run.py` 执行。相应的任一恢复命令只接受 `--resume --stop-after A1-R`，需具备已签发队列及原运行档案。
+
+### 预测踝角与整周期拟合
+
+仅从当前父策略的合法训练回放生成短期踝角标签。运行 `python -B src/test_forecast.py` 和 `python -B src/test_bilateral.py` 核对原始观测顺序、坐标轴、左右特征变换、零变化等价及训练数据隔离。A 机用 `python -B src/forecast_run.py issue` 发放任务，再执行同一入口。已有 A33 到 A35 的训练覆盖诊断后，再用 `python -B src/bilateral_run.py issue` 和 `python -B src/bilateral_run.py` 启动双侧对照。两侧特征上的惩罚只影响网络训练的回归系数。镜像没有进入仿真初态、示范和 PPO 批次。
+
+本版交接期间的补位入口已改为 `handover_audit.py`，修复原有模块名冲突。先用 `python -B src/test_handover.py` 验证待交接和无待交接两条路径。旧许可保留历史源码摘要，不能在运行中替换已签发文件。复现新任务时新开隔离目录并重新核对来源。
+
+两台机器均用 `python -B src/test_wave.py` 验证按侧计算的误差与原始误差、受约束的拟合更新、训练起点和单进程等价性。A 机用 `python -B src/wave_run.py issue` 发放后传给 B 机。B 机以 `python -B src/wave_run.py` 接续，完成前三个协方差对照后评估按双侧有符号误差拟合的参数更新。每个候选一律重新采样 PPO，并按原始判据复核。
