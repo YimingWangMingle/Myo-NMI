@@ -107,3 +107,5 @@ After the continuation audit, `balance_study.py --resume` tests one early reward
 ### Review of the unassisted branch
 
 Run `contact_pairs.py` on verified A1 episodes to compare the two unassisted checkpoints in blocks 47 and 56 on their common strict trials. The table of all starts remains separate. Run `decision.py` and `plateau.py` after the complete role A transfer. The latter is a snapshot audit tied to block 56. It validates the checkpoint digests, configuration and per-episode summaries, removes exact weight duplicates from the failure count and reports which starts failed across all tested policies. Its lower envelope of human errors is descriptive and must never be used as a composite candidate. The training and formal-test gates stay closed on failed development criteria.
+
+For the training-only recovery audit, run `train_failures.py` on the completed transfer for blocks 1–68. It validates the checksums and training split for every eight-second probe and compares the identical actor from blocks 3 and 7 before keeping it once. These probes cannot select weights, change acceptance criteria or substitute for any missing development trials.
