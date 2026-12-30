@@ -77,3 +77,9 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 本版交接期间的补位入口已改为 `handover_audit.py`，修复原有模块名冲突。先用 `python -B src/test_handover.py` 验证待交接和无待交接两条路径。旧许可保留历史源码摘要，不能在运行中替换已签发文件。复现新任务时新开隔离目录并重新核对来源。
 
 两台机器均用 `python -B src/test_wave.py` 验证按侧计算的误差与原始误差、受约束的拟合更新、训练起点和单进程等价性。A 机用 `python -B src/wave_run.py issue` 发放后传给 B 机。B 机以 `python -B src/wave_run.py` 接续，完成前三个协方差对照后评估按双侧有符号误差拟合的参数更新。每个候选一律重新采样 PPO，并按原始判据复核。
+
+### 训练中的起步覆盖与整步周期搜索
+
+在 A 机用 `python -B src/test_stability.py` 核验短回合重置、正常截断与恢复的一致性。基于已经完成的 A37、A40 回放，运行 `python -B src/stability.py issue`，然后执行 `python -B src/stability.py`。只改变各路训练回合的时间上限与短回合起点抽样，策略输入不含时间上限或起点编号。配置的 `practice` 字段记录每路训练的秒数。计入回合的控制帧都由相应时刻的策略重新采样。
+
+后续对照从已核验的 A49 和 B19 分别继续。两机的私有 `exchange/contact` 中各放两份配置、训练记录、可恢复断点、推理权重、校验文件和完整汇总。用 `python -B src/test_contact_fit.py` 检查动作变化约束、不同策略的参数隔离、训练内筛查和进程池可用性。A 机执行 `python -B src/contact_run.py issue`，核验并转交许可后，两机分别执行 `python -B src/contact_run.py`。可用同名入口加 `--resume --stop-after A1-R` 续跑。10 秒训练起点诊断队列清空后，空余的核可继续做 30 秒接触和横移诊断。诊断不参与开发验收或 PPO 采样。验证过的单项结果不能跨策略拼合。
