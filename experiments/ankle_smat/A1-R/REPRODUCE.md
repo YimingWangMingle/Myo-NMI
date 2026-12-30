@@ -30,3 +30,9 @@ python -B src/movie.py
 ```
 
 图表和渲染另需 Matplotlib、Pillow、可用的中文字体、imageio-ffmpeg 和离屏图形环境。Mac 的浮点复算仅做诊断。正式结果只读 Linux 原始全精度结果，旧权重的复现断言只用于 R0。独立起点和真人数据不参与本轮。
+
+## R1 和 R2 首轮对照
+
+全部 R0 回合、固定输入、短轨迹复现后运行训练库复核。A 机执行 `python -B src/diagnose.py R1`，B 机执行 `python -B src/diagnose.py R2`。核对两台机器的原评价与单独汇总结果，再由 A 机生成并分配仅含合法训练起点的恢复测试任务。两机执行 `python -B src/runner.py smoke`，确认快照精确恢复。只有隔离测试通过才允许正式训练。
+
+A 机先执行 `python -B src/recovery.py`，两机依据同一匹配实验清单执行 `python -B src/block.py first`。A 机训练恢复及联合组，B 机训练模仿及原 PPO 组。用 `python -B src/after_first.py` 在训练起点复核落地稳定性。课程尚未进入被动穿戴。训练数据、任务回执和环境路径必须从各自已获授权的私有工作区提供。
