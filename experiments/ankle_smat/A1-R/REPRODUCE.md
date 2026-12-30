@@ -83,3 +83,11 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 在 A 机用 `python -B src/test_stability.py` 核验短回合重置、正常截断与恢复的一致性。基于已经完成的 A37、A40 回放，运行 `python -B src/stability.py issue`，然后执行 `python -B src/stability.py`。只改变各路训练回合的时间上限与短回合起点抽样，策略输入不含时间上限或起点编号。配置的 `practice` 字段记录每路训练的秒数。计入回合的控制帧都由相应时刻的策略重新采样。
 
 后续对照从已核验的 A49 和 B19 分别继续。两机的私有 `exchange/contact` 中各放两份配置、训练记录、可恢复断点、推理权重、校验文件和完整汇总。用 `python -B src/test_contact_fit.py` 检查动作变化约束、不同策略的参数隔离、训练内筛查和进程池可用性。A 机执行 `python -B src/contact_run.py issue`，核验并转交许可后，两机分别执行 `python -B src/contact_run.py`。可用同名入口加 `--resume --stop-after A1-R` 续跑。10 秒训练起点诊断队列清空后，空余的核可继续做 30 秒接触和横移诊断。诊断不参与开发验收或 PPO 采样。验证过的单项结果不能跨策略拼合。
+
+### 伸膝肌指令与双腿载荷交接
+
+按顺序检查两套入口。先在两台机器上运行 `python -B src/test_excitation.py`。A 机在原接触搜索许可仍有效时执行 `python -B src/finite_run.py issue`，核对同一份许可后分发给 B 机并分别执行 `python -B src/finite_run.py`。训练轨迹上计算肌肉兴奋量的有限变化，再投影到原有网络最后一层。仅在已完成训练周期上拟合方向。预测时不调用相位估计器，不输入其他起点的状态。
+
+在本机已完成核验的训练模型上，`python -B src/support_profile.py cycle-A-00049 cycle-B-00019` 可复现两个模型的载荷交接诊断。最初 5 个普通训练起点用于相位分析。`python -B src/transfer_basis.py cycle-B-00019 cycle-A-00049` 用前 6 个普通训练起点拟合方向，另用 3 个普通训练起点做正负扰动。两组诊断单列，仅用于提出假设。
+
+两机执行 `python -B src/test_transfer.py`，A 机运行 `python -B src/transfer_run.py issue` 并核对和转发许可。两机执行 `python -B src/transfer_run.py`，从已完成的候选边界交接。训练内搜索使用分开的 57 个普通起点、10 个普通和 4 个困难筛查起点、10 个普通和 8 个困难保留起点。每代系数、起点、波形、原始失败和校验摘要保留在私有实验目录。重新采样 PPO 的每一份主候选都接受同一套 24 起点全程开发评估。两种入口都支持追加 `--resume --stop-after A1-R` 恢复。
