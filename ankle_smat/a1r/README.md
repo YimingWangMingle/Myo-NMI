@@ -155,3 +155,7 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 在已有私有记录的 Mac 目录，从 `src/sequence_probe.py`、`src/sequence_event.py` 到 `src/deep_basis.py` 依次执行，各自使用相同的两个位置参数 `cycle-A-00136 cycle-B-00043`。训练诊断只做算法比较，不传输短窗动作作为监督。
 
 两端运行 `python -B src/test_deep.py`，通过后由 A 机执行 `python -B src/deep_run.py issue`，核验并分发 `queue/deep.json`。两端入口为 `python -B src/deep_run.py`，中断恢复追加 `--resume --stop-after A1-R`。每次均验证父网络摘要、合法训练分组、实际使用的各层权重及训练和验收阶段边界。
+
+### 保持速度和方向的局部搜索
+
+从已核验的父网络执行 `python -B src/tangent_fit.py cycle-A-00154 cycle-B-00055`，使用新的私有诊断目录。双机先执行 `python -B src/test_tangent.py`，A 机执行 `python -B src/tangent_run.py issue`，核验并分发 `queue/tangent.json`。确认上一轮完成后，两机入口为 `python -B src/tangent_run.py`，恢复追加 `--resume --stop-after A1-R`。复用已锁定三层网络、动作与观测顺序及全量开发判据。每轮重新测量动作改变对连续训练回合的影响。
