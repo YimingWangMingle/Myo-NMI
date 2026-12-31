@@ -135,3 +135,9 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 在有对应父模型的 Mac 运行目录依次执行 `python -B src/paired_loading.py cycle-A-00121 cycle-B-00043` 与 `python -B src/exchange_basis.py cycle-A-00121 cycle-B-00043`。保存短窗零扰动回放和所有提案后的局部测量。每个起点的状态仅来自普通训练库。筛选结果只用于搜索网络改变的方向，不用于直接控制仿真。生成的私有文件 `queue/paired-loading.json` 需在两端校验一致，并与对应父策略核对。
 
 运行 `python -B src/test_exchange.py`。通过后由 A 端执行 `python -B src/exchange_run.py issue`，核验并分发 `queue/exchange.json`。两端入口为 `python -B src/exchange_run.py`，恢复时追加 `--resume --stop-after A1-R`。未通过 Bare 验收禁止穿戴适应。
+
+### 固定起点组与逐肌变化
+
+运行 `python -B src/unseen_probe.py A120-13-32 A117-13-29 B44-9-20 A84-29-21 B34-38-13 B36-44-19`，使用对应私有运行记录还原所选训练参数，在另外十例核对。跨节点引入的父网络按已核验的模型摘要查找。使用 `python -B src/field_preview.py cycle-A-00121 cycle-B-00043` 复查单组搜索与十例短走。
+
+两端运行 `python -B src/test_consistent.py`。通过后由 A 端执行 `python -B src/consistent_run.py issue`，核验并分发 `queue/consistent.json`。两端用 `python -B src/consistent_run.py` 启动，中断恢复追加 `--resume --stop-after A1-R`。更新均在合法训练起点执行，开发起点只做确定性评估和选模。
