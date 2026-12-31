@@ -91,3 +91,13 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 在本机已完成核验的训练模型上，`python -B src/support_profile.py cycle-A-00049 cycle-B-00019` 可复现两个模型的载荷交接诊断。最初 5 个普通训练起点用于相位分析。`python -B src/transfer_basis.py cycle-B-00019 cycle-A-00049` 用前 6 个普通训练起点拟合方向，另用 3 个普通训练起点做正负扰动。两组诊断单列，仅用于提出假设。
 
 两机执行 `python -B src/test_transfer.py`，A 机运行 `python -B src/transfer_run.py issue` 并核对和转发许可。两机执行 `python -B src/transfer_run.py`，从已完成的候选边界交接。训练内搜索使用分开的 57 个普通起点、10 个普通和 4 个困难筛查起点、10 个普通和 8 个困难保留起点。每代系数、起点、波形、原始失败和校验摘要保留在私有实验目录。重新采样 PPO 的每一份主候选都接受同一套 24 起点全程开发评估。两种入口都支持追加 `--resume --stop-after A1-R` 恢复。
+
+### 离地间隙与肌肉力臂
+
+用 `python -B src/packet_audit.py` 比较单进程和进程池的训练动作、轨迹与同一份权重的数组布局。再用 `python -B src/training_buffer.py` 检查逐字节相同的 64 字节对齐副本。官方评估仍然直接加载磁盘权重，按原流程在 Linux 上计分。
+
+用 `python -B src/test_guarded.py` 检查短暂离地、假事件、额外运动学计算、动态补位和多进程精确一致性。A 机在前序训练许可仍有效时执行 `python -B src/guarded_run.py issue`，核对并转交许可后，两台机器分别执行 `python -B src/guarded_run.py`。使用同一策略自己的训练初段响应作约束，并在离地后用独立的运动学缓存检查脚趾网格最低点。结束当前候选才会交接。
+
+运行 `python -B src/test_axis.py` 检查肌肉主动和被动力、原模型约束的切向投影、兴奋增量边界、策略零变化与进程池。A 机通过 `python -B src/axis_run.py issue` 签发许可并核对后传给另一机器。两机分别运行 `python -B src/axis_run.py`。从原始训练姿态计算等长肌肉增益，构造 16 个时相与关节组合的兴奋变化方向。每个方向都只作用于人体网络参数。真实效果由原始环境中的闭环轨迹决定。上述两种入口都支持追加 `--resume --stop-after A1-R` 续跑。
+
+本机诊断可运行 `python -B src/contact_events.py cycle-A-00079 cycle-A-00083 cycle-B-00027`、`python -B src/muscle_axis.py cycle-A-00079 cycle-A-00083` 和 `python -B src/axis_basis.py cycle-A-00079 cycle-A-00083`。第一项只读分析已经结束的开发回放。后两项只运行普通训练起点。训练服务不读回放诊断的起点状态或逐起点信号。
