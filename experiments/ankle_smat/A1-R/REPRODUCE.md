@@ -129,3 +129,9 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 在 Mac 的对应运行目录执行 `python -B src/tonus.py cycle-A-00116 cycle-B-00041` 可复现单肌与多肌偏置诊断。训练中用新采样评估正负两个方向，保留速度、侧移和全足地面力等误差，不移动原始触地事件。验证过的初始化只替换最后两个输出张量。后续 PPO 从头采集当前批次。
 
 两端运行 `python -B src/test_tone.py`。通过后由 A 端执行 `python -B src/tone_run.py issue` 并核对分发 `queue/tone.json`，两端以 `python -B src/tone_run.py` 启动。中断时可追加 `--resume --stop-after A1-R`。不在未通过 Bare 验收时加载穿戴适应任务。
+
+### 双脚负荷转移
+
+在有对应父模型的 Mac 运行目录依次执行 `python -B src/paired_loading.py cycle-A-00121 cycle-B-00043` 与 `python -B src/exchange_basis.py cycle-A-00121 cycle-B-00043`。保存短窗零扰动回放和所有提案后的局部测量。每个起点的状态仅来自普通训练库。筛选结果只用于搜索网络改变的方向，不用于直接控制仿真。生成的私有文件 `queue/paired-loading.json` 需在两端校验一致，并与对应父策略核对。
+
+运行 `python -B src/test_exchange.py`。通过后由 A 端执行 `python -B src/exchange_run.py issue`，核验并分发 `queue/exchange.json`。两端入口为 `python -B src/exchange_run.py`，恢复时追加 `--resume --stop-after A1-R`。未通过 Bare 验收禁止穿戴适应。
