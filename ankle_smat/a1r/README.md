@@ -149,3 +149,9 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 按既有私有记录运行 `python -B src/recovery_replay.py cycle-A-00134 cycle-A-00136 cycle-B-00043` 及 `python -B src/load_credit.py cycle-B-00043 cycle-A-00134`。依次用 `python -B src/refresh_library.py cycle-A-00136`、`python -B src/refresh_fit.py cycle-A-00136` 复查短时引导与自主运行，所有轨迹来自训练库。
 
 两端运行 `python -B src/test_renew.py` 后，A 机执行 `python -B src/renew_run.py issue`，核验并分发 `queue/renew.json`。两端用 `python -B src/renew_run.py` 启动，中断恢复追加 `--resume --stop-after A1-R`。两机均沿用原判据。A 机短时恢复搜索和行为克隆的监督数据与 PPO 经验分开，B 机仅在采样结束后调整回报。
+
+### 四次换重与三层权重调整
+
+在已有私有记录的 Mac 目录，从 `src/sequence_probe.py`、`src/sequence_event.py` 到 `src/deep_basis.py` 依次执行，各自使用相同的两个位置参数 `cycle-A-00136 cycle-B-00043`。训练诊断只做算法比较，不传输短窗动作作为监督。
+
+两端运行 `python -B src/test_deep.py`，通过后由 A 机执行 `python -B src/deep_run.py issue`，核验并分发 `queue/deep.json`。两端入口为 `python -B src/deep_run.py`，中断恢复追加 `--resume --stop-after A1-R`。每次均验证父网络摘要、合法训练分组、实际使用的各层权重及训练和验收阶段边界。
