@@ -101,3 +101,11 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 运行 `python -B src/test_axis.py` 检查肌肉主动和被动力、原模型约束的切向投影、兴奋增量边界、策略零变化与进程池。A 机通过 `python -B src/axis_run.py issue` 签发许可并核对后传给另一机器。两机分别运行 `python -B src/axis_run.py`。从原始训练姿态计算等长肌肉增益，构造 16 个时相与关节组合的兴奋变化方向。每个方向都只作用于人体网络参数。真实效果由原始环境中的闭环轨迹决定。上述两种入口都支持追加 `--resume --stop-after A1-R` 续跑。
 
 本机诊断可运行 `python -B src/contact_events.py cycle-A-00079 cycle-A-00083 cycle-B-00027`、`python -B src/muscle_axis.py cycle-A-00079 cycle-A-00083` 和 `python -B src/axis_basis.py cycle-A-00079 cycle-A-00083`。第一项只读分析已经结束的开发回放。后两项只运行普通训练起点。训练服务不读回放诊断的起点状态或逐起点信号。
+
+### 成对的肌肉响应试验
+
+先按上一节获得双机轴向试验许可。执行 `python -B src/test_pulses.py`，检查分组隔离、完整状态复制、原动作精度、零脉冲复现和成对响应拟合。A 机通过 `python -B src/pulse_run.py issue` 核验旧许可并签发后续许可。在将同一份 `queue/pulses.json` 分发给 B 机后，分别运行 `python -B src/pulse_run.py`。单机只在上一轮完整评估后接手，支持追加 `--resume --stop-after A1-R`。原 A0-R 入口保持禁训。
+
+每个候选先从打乱的普通训练起点中取前 16 个，和训练内部的筛查及保留组互斥。挑选有完整同侧步态周期的自然触地，复制包含滤波器与积分器在内的状态。对每个样本核验未扰动时 41 个控制帧的双脚受力。对双侧各 11 路肌肉在 6 个时刻执行正负三角脉冲。每个样本共 265 个分支。作用位置仅限肌肉兴奋，完整保存未满足响应窗口的试验。估计 10 个组合响应，加上 12 个持续作用的对照方向。只在父模型轨迹上拟合输出层变化，所有参数候选从合法原始起点回放。成对估计只负责提出参数，最终保留者仍需新采样 PPO 和独立的原始开发评估。设备控制、验收规则和输入输出语义不变。
+
+`search/impulses.json` 记录响应库的独立物理子步和核时，`search/summary.json` 单列后续搜索。两者均与 PPO 步数分开。本机额外的敏感性诊断执行 `python -B src/strike_probe.py cycle-A-00079 cycle-A-00085`，再运行 `python -B src/response_dictionary.py cycle-A-00079 cycle-A-00085`。只使用普通训练起点。图中每组 6 个事件不用于宣称统计显著性或独立人体有效性。
