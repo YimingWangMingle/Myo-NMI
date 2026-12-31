@@ -109,3 +109,11 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 每个候选先从打乱的普通训练起点中取前 16 个，和训练内部的筛查及保留组互斥。挑选有完整同侧步态周期的自然触地，复制包含滤波器与积分器在内的状态。对每个样本核验未扰动时 41 个控制帧的双脚受力。对双侧各 11 路肌肉在 6 个时刻执行正负三角脉冲。每个样本共 265 个分支。作用位置仅限肌肉兴奋，完整保存未满足响应窗口的试验。估计 10 个组合响应，加上 12 个持续作用的对照方向。只在父模型轨迹上拟合输出层变化，所有参数候选从合法原始起点回放。成对估计只负责提出参数，最终保留者仍需新采样 PPO 和独立的原始开发评估。设备控制、验收规则和输入输出语义不变。
 
 `search/impulses.json` 记录响应库的独立物理子步和核时，`search/summary.json` 单列后续搜索。两者均与 PPO 步数分开。本机额外的敏感性诊断执行 `python -B src/strike_probe.py cycle-A-00079 cycle-A-00085`，再运行 `python -B src/response_dictionary.py cycle-A-00079 cycle-A-00085`。只使用普通训练起点。图中每组 6 个事件不用于宣称统计显著性或独立人体有效性。
+
+### 支撑期持续兴奋对照
+
+在成对响应实验后运行 `python -B src/test_stance.py`。先核验无干预时受力、动作、轨迹精确一致，再核验成对扰动的边界、风险筛查和数据角色。A 机用 `python -B src/stance_run.py issue` 签发本组许可。分发经核验的 `queue/stance.json` 后运行 `python -B src/test_stance_contract.py`。再由 A 机签发 `python -B src/stance_bridge.py issue` 并分发 `queue/sustained.json`。双机分别运行 `python -B src/stance_bridge.py` 或用相同入口追加 `--resume --stop-after A1-R`。所有候选均接受原始的完整评估。
+
+在有本地模型副本的环境，分别用 `python -B src/hold_probe.py cycle-A-00085 cycle-A-00079`、`python -B src/stance_teacher.py cycle-A-00079 cycle-A-00085` 和 `python -B src/stance_basis.py cycle-A-00079 cycle-A-00085` 检查单次、连续和拟合后的作用。第一项是原始触地附近的离线干预诊断。第二项只用已经发生的接触安排后续肌肉兴奋，不会将失败的轨迹用作示范。第三项及服务器搜索通过原人体网络的同一输出层产生动作，正式回放没有计时器或干预程序。开发起点完全不进入上述试验。
+
+运行中的已签名版本保留原始文件，在配置送入 PPO 前把许可摘要转入 `stance_ticket`，确认 `stance` 是原始奖励系数 0.25。公开版本在构造配置时直接使用分开的字段，保留修复入口并再次验证。新部署需按发布代码重新核对完整哈希链和签发许可。不能在运行中直接替换已签名模块。
