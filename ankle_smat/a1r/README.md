@@ -141,3 +141,11 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 运行 `python -B src/unseen_probe.py A120-13-32 A117-13-29 B44-9-20 A84-29-21 B34-38-13 B36-44-19`，使用对应私有运行记录还原所选训练参数，在另外十例核对。跨节点引入的父网络按已核验的模型摘要查找。使用 `python -B src/field_preview.py cycle-A-00121 cycle-B-00043` 复查单组搜索与十例短走。
 
 两端运行 `python -B src/test_consistent.py`。通过后由 A 端执行 `python -B src/consistent_run.py issue`，核验并分发 `queue/consistent.json`。两端用 `python -B src/consistent_run.py` 启动，中断恢复追加 `--resume --stop-after A1-R`。更新均在合法训练起点执行，开发起点只做确定性评估和选模。
+
+### 重新生成恢复示范与延迟回报
+
+首批八份候选到齐后，执行 `python -B src/learn_trace.py cycle-A-001{49..56}`。独立核对命令为 `python -B src/trace_review.py`。这两项只使用 Mac 上已核验的训练权重与训练起点。
+
+按既有私有记录运行 `python -B src/recovery_replay.py cycle-A-00134 cycle-A-00136 cycle-B-00043` 及 `python -B src/load_credit.py cycle-B-00043 cycle-A-00134`。依次用 `python -B src/refresh_library.py cycle-A-00136`、`python -B src/refresh_fit.py cycle-A-00136` 复查短时引导与自主运行，所有轨迹来自训练库。
+
+两端运行 `python -B src/test_renew.py` 后，A 机执行 `python -B src/renew_run.py issue`，核验并分发 `queue/renew.json`。两端用 `python -B src/renew_run.py` 启动，中断恢复追加 `--resume --stop-after A1-R`。两机均沿用原判据。A 机短时恢复搜索和行为克隆的监督数据与 PPO 经验分开，B 机仅在采样结束后调整回报。
