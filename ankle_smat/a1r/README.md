@@ -123,3 +123,9 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 先用 `python -B src/test_anchor.py` 核验分区、训练内排名、冻结前四个张量、成对估计和回滚。A 机执行 `python -B src/anchor_run.py issue`，双机核对并分发 `queue/anchor.json`。两端的启动入口为 `python -B src/anchor_run.py`，同样支持追加 `--resume --stop-after A1-R`。
 
 旧搜索只读取训练起点记录。核对父策略、原选中参数、备选参数矩阵、完整验证批次和轨迹摘要。旧备选只在原父网络的输出层重新生成。对实际步态重新计算时相方向和动作变化范围。首轮直接从旧备选或原始回滚父策略开始。每个新候选以相同 PPO 步数训练后单独评估。使用 `python -B src/alternative.py cycle-A-00108 cycle-A-00114 cycle-B-00041` 复现 Mac 普通训练库的配对比较，数值与 Linux 独立记账。
+
+### 偏置与时相的配对试验
+
+在 Mac 的对应运行目录执行 `python -B src/tonus.py cycle-A-00116 cycle-B-00041` 可复现单肌与多肌偏置诊断。训练中用新采样评估正负两个方向，保留速度、侧移和全足地面力等误差，不移动原始触地事件。验证过的初始化只替换最后两个输出张量。后续 PPO 从头采集当前批次。
+
+两端运行 `python -B src/test_tone.py`。通过后由 A 端执行 `python -B src/tone_run.py issue` 并核对分发 `queue/tone.json`，两端以 `python -B src/tone_run.py` 启动。中断时可追加 `--resume --stop-after A1-R`。不在未通过 Bare 验收时加载穿戴适应任务。
