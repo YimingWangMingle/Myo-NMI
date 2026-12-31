@@ -117,3 +117,9 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 在有本地模型副本的环境，分别用 `python -B src/hold_probe.py cycle-A-00085 cycle-A-00079`、`python -B src/stance_teacher.py cycle-A-00079 cycle-A-00085` 和 `python -B src/stance_basis.py cycle-A-00079 cycle-A-00085` 检查单次、连续和拟合后的作用。第一项是原始触地附近的离线干预诊断。第二项只用已经发生的接触安排后续肌肉兴奋，不会将失败的轨迹用作示范。第三项及服务器搜索通过原人体网络的同一输出层产生动作，正式回放没有计时器或干预程序。开发起点完全不进入上述试验。
 
 运行中的已签名版本保留原始文件，在配置送入 PPO 前把许可摘要转入 `stance_ticket`，确认 `stance` 是原始奖励系数 0.25。公开版本在构造配置时直接使用分开的字段，保留修复入口并再次验证。新部署需按发布代码重新核对完整哈希链和签发许可。不能在运行中直接替换已签名模块。
+
+### 从训练内备选参数继续
+
+先用 `python -B src/test_anchor.py` 核验分区、训练内排名、冻结前四个张量、成对估计和回滚。A 机执行 `python -B src/anchor_run.py issue`，双机核对并分发 `queue/anchor.json`。两端的启动入口为 `python -B src/anchor_run.py`，同样支持追加 `--resume --stop-after A1-R`。
+
+旧搜索只读取训练起点记录。核对父策略、原选中参数、备选参数矩阵、完整验证批次和轨迹摘要。旧备选只在原父网络的输出层重新生成。对实际步态重新计算时相方向和动作变化范围。首轮直接从旧备选或原始回滚父策略开始。每个新候选以相同 PPO 步数训练后单独评估。使用 `python -B src/alternative.py cycle-A-00108 cycle-A-00114 cycle-B-00041` 复现 Mac 普通训练库的配对比较，数值与 Linux 独立记账。
