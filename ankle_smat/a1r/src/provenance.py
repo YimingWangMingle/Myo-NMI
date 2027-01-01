@@ -3,14 +3,14 @@ from host_gate import require_worker
 require_worker()
 from basis import sha,read,Path
 def original(module,stage):
-    assert stage in ('grid','impact','exchange','joint')
+    assert stage in ('grid','impact','exchange','joint','paired')
     name=Path(module).name
     assert str(module)=='src/'+name and name.endswith('.py')
     q=read('queue/'+stage+'.json')
     assert q['scope']==q['stop_after']=='A1-R' and q['issuer']=='A' and q['trainable']=='human'
     assert q['mode']=='bare' and q['lock']==sha('inputs.lock.json')
     expected=q['source'][name]
-    for f in [Path(module),Path('work/legacy-locked',module)]:
+    for f in [Path(module),Path('work/legacy-locked',module),Path('work/ticket-source',module)]:
         if f.is_file() and not f.is_symlink() and sha(f)==expected:return f
     raise ValueError('missing exact producer source: '+name)
 def producer(module,stage):

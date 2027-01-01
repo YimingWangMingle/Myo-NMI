@@ -183,3 +183,11 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 交付分析在 B 机独立运行目录中使用 `python -B src/landing_impact_review.py check`。早期第四轮的 `impact_review.py` 保持独立。跨版本核对使用原始任务票据绑定的源码摘要。Mac 不参与诊断和报告生成。
 
 B 机上的后台复核并行度试验使用 `python -B src/test_audit_slots.py` 和 `python -B src/audit_slots.py inspect` 先核对进程身份。只有独立的训练库复核进程池且调度级别为 SCHED_IDLE 时才允许调整。用 `python -B src/audit_slots.py pilot` 保存观察记录，退出后自动恢复。再从同一批次的实际训练搜索记录和 CPU 日志运行 `chrt --idle 0 python -B src/check_audit_slots.py`。本次对照使用 B74 的原始批次和日志。生产监控入口是 `python -B src/audit_slots.py watch`，使用独占锁，不改变主训练核集。
+
+### 连续落地、步速与独立复核
+
+仅在两台核实过的工作机运行。用原始训练起点、七人开发参考和已通过验证的无设备父模型生成拟合依据。原诊断采用 `src/joint_response.py`，恢复时必须核对输入锁、已保存的提议、执行机、恢复批次与新的随机数种子。原平台只保留提议，禁止把跨平台分数合并。正式开发起点评估只在完成整段 PPO 后用单份策略进行。
+
+先依次运行 `python -B src/test_joint.py` 和 `python -B src/test_joint_account.py`。A 机执行 `python -B src/joint_run.py issue`，核对并同步 joint 票据。新运行使用当前版的落盘记录汇总，双机均用 `python -B src/joint_run.py`，恢复时追加 `--resume --stop-after A1-R`。交接必须在旧试验完成后进行，仍只训练人体。
+
+本次运行另有保留旧票据的步数统计修订。锁定时的源码副本保存在私有的 work/ticket-source/src，用于对照先前票据，不得从该目录执行程序。A 机先用 `python -B src/joint_account.py issue` 授权修订并在两机同步修订票据。只有落盘复核全部存在、尚未启动 PPO 的同一错误，才可用 `python -B src/joint_account.py check` 核对原文件。之后按修订入口 `python -B src/joint_account.py --resume --stop-after A1-R` 继续。B 机原进程的交接由 `src/joint_boundary.py` 在当前候选结束后进行。保持原训练数据与预算、网络结构及开发判分不变。
