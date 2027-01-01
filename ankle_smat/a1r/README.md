@@ -191,3 +191,11 @@ B 机上的后台复核并行度试验使用 `python -B src/test_audit_slots.py`
 先依次运行 `python -B src/test_joint.py` 和 `python -B src/test_joint_account.py`。A 机执行 `python -B src/joint_run.py issue`，核对并同步 joint 票据。新运行使用当前版的落盘记录汇总，双机均用 `python -B src/joint_run.py`，恢复时追加 `--resume --stop-after A1-R`。交接必须在旧试验完成后进行，仍只训练人体。
 
 本次运行另有保留旧票据的步数统计修订。锁定时的源码副本保存在私有的 work/ticket-source/src，用于对照先前票据，不得从该目录执行程序。A 机先用 `python -B src/joint_account.py issue` 授权修订并在两机同步修订票据。只有落盘复核全部存在、尚未启动 PPO 的同一错误，才可用 `python -B src/joint_account.py check` 核对原文件。之后按修订入口 `python -B src/joint_account.py --resume --stop-after A1-R` 继续。B 机原进程的交接由 `src/joint_boundary.py` 在当前候选结束后进行。保持原训练数据与预算、网络结构及开发判分不变。
+
+### 同起点比较与双侧承重
+
+Mac 始终只编辑、调度、监控和接收备份。下述计算和测试均在经授权且已登记的 Linux 服务器上运行。派发前验证实际主机、输入锁、授权期限和当前任务。保留 A1-R 范围及第 56 段人体起点。
+
+在合法训练起点核验左右脚的垂直受力，用 `src/force_modes.py` 分解误差，用 `src/repeated_exchange.py` 评估连续承重，按 `src/paired_replay.py` 复核候选选择。筛查对同一批起点比较原始中位数、共同成功起点的中位数和逐起点差值中位数。只有三种比较结果一致，且安全、恢复表现不退化，才采用候选。保留此前试验结果，不将训练库对照计入开发验收。
+
+两机用 `python -B` 运行 `src/test_force_modes.py`、`src/test_paired.py`、`src/test_search_cache.py` 及 `src/test_paired_wire.py`。A 机用 `python -B src/paired_run.py issue` 签发授权并同步两机。等待已有候选结束后用 `python -B src/paired_run.py` 接续训练，恢复时追加 `--resume --stop-after A1-R`。只有两处接收端分别核验并返回回执后才释放临时文件，断连时保留本轮文件。
