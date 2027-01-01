@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 from stance_study import *
 from stance_teacher import label,envelopes,sustained_trial

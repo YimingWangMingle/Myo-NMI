@@ -1,4 +1,6 @@
 """Human-only mass-only training wrapper, unmodified official models for all scoring."""
+from host_gate import require_worker
+require_worker()
 import copy
 from basis import *
 from intervention import CycleLane

@@ -1,4 +1,6 @@
 """Cross-host fixed parents, single human actor, capped full-stride learning with training-only regression."""
+from host_gate import require_worker
+require_worker()
 from stride_run import *
 import contact_fit as fit
 from local import launch

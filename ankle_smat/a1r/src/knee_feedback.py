@@ -1,4 +1,6 @@
 """Examine recruitment during the part of support in which the knee stays close to extension."""
+from host_gate import require_worker
+require_worker()
 from yield_profile import *
 from toe_release import release_profile
 from gait import features
@@ -80,7 +82,7 @@ def tests(n):
     base[8,[22,24,27,28,30,32,33]]=[.67,.65,.56,.64,.71,.52,.47]
     return np.vstack([base[:1]]+[a*base[1:] for a in [.33,.66,.91,1.23,1.64]])
 def mechanism(tag):
-    assert H=='Mac' and tag in ['cycle-A-00154','cycle-B-00055']
+    assert require_worker() in ('A','B') and tag in ['cycle-A-00154','cycle-B-00055']
     path=Path('servers',tag[6],'output/candidates',tag,'latest.npz');w=weights(path)
     out=Path('logs','muscle-'+tag);out.mkdir(exist_ok=True)
     if (out/'summary.json').exists():return

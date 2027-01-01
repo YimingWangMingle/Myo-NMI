@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 from unittest.mock import patch
 from contextlib import nullcontext

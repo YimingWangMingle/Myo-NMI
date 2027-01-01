@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 from balance_run import *
 class Reserve(unittest.TestCase):

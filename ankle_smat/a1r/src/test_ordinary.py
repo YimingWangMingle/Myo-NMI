@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 from retain_service import *
 class Ordinary(unittest.TestCase):

@@ -1,4 +1,6 @@
 """Resume the human worker that owns a pending block. Preserve real freeze markers."""
+from host_gate import require_worker
+require_worker()
 from resume_human import *
 def run_same_arm():
     if H!='A' or not (Q/'response.json').exists() or (Q/'after-bare.json').exists() or (OUT/'approved-bare.json').exists():

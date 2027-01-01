@@ -1,4 +1,6 @@
 """Separate ground-contact contributions from normal, tangential and rotational components in world coordinates."""
+from host_gate import require_worker
+require_worker()
 from limit_budget import *
 def attribution(e,feet):
     m,d=e.m,e.d
@@ -51,7 +53,7 @@ def sweep_moment(job):
     phase=cycles(dict(force=x[:,:,4]));phase[:85]=np.nan
     return r,np.c_[phase.ravel(),x.reshape(-1,x.shape[2])]
 def moments(tag):
-    assert H=='Mac' and tag in ['cycle-A-00154','cycle-B-00055']
+    assert require_worker() in ('A','B') and tag in ['cycle-A-00154','cycle-B-00055']
     p=Path('servers',tag[6],'output/candidates',tag,'latest.npz');w=weights(p)
     out=Path('logs','muscle-'+tag)
     t=read(out/'budget.json')

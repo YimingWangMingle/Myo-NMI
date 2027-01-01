@@ -1,4 +1,6 @@
 """A1-R lifecycle with immutable dispatch contract, single writer per host and recovery at rollout boundaries."""
+from host_gate import require_worker
+require_worker()
 from cycle import registry,proof,status
 from intervention import *
 from landing import landing

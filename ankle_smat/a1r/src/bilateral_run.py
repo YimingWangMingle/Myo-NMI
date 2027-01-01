@@ -1,4 +1,6 @@
 """Test a fixed observation-space symmetry penalty for asymmetric coverage on the training bank."""
+from host_gate import require_worker
+require_worker()
 import forecast_run as old
 from forecast_run import *
 import paired_risk as paired

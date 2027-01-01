@@ -1,4 +1,6 @@
 """Use the actual strike and the actual ipsilateral interval for offline targets, with no change to observations or evaluation."""
+from host_gate import require_worker
+require_worker()
 from sequence_probe import *
 from tasks import check
 def triggered(x,r,d,tempo):
@@ -102,7 +104,7 @@ def validate_repeat(root,d,path,u,tempo,score):
     usable=bool(r['ok'] and r['post']['valid'] and abs(r['drift'])<.85 and .77<=r['v']<=1.04 and score['check']['valid'])
     return pair,usable,sum(x['nsub'] for x in pair)+a['nsub']
 def pilot(tag,i=0,epochs=80):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     root=Path('logs')/('seqevent-'+tag+'-'+str(i))
     root.mkdir(parents=True,exist_ok=True)
     if (root/'summary.json').exists():return

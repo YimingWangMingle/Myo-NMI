@@ -1,4 +1,6 @@
 """Interleave training-bank load-transfer studies with stability rollbacks on the A1-R worker."""
+from host_gate import require_worker
+require_worker()
 from finite_run import *
 import finite_run as previous
 import transfer_fit as transfer

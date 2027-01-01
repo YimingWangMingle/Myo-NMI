@@ -1,4 +1,6 @@
 """Identify closed-loop human responses to short, signed muscle pulses in ordinary training starts."""
+from host_gate import require_worker
+require_worker()
 import strike_probe as probe
 from strike_probe import *
 from functools import partial
@@ -115,7 +117,7 @@ def measure_family(path,ids,n,directory,workers):
             np.testing.assert_array_equal(d['probe'],u)
             return d['result']
     begin=time.time()
-    usage=measure()[0] if H!='Mac' else 0.
+    usage=measure()[0] if H in ('A','B') else 0.
     w=weights(path)
     with concurrent.futures.ProcessPoolExecutor(workers,mp_context=multiprocessing.get_context('fork'),initializer=init_worker) as pool:
         source=list(pool.map(stride_from,[(i,num%2,w) for num,i in enumerate(ids)]))
@@ -130,11 +132,11 @@ def measure_family(path,ids,n,directory,workers):
     compressed(b,probe=u,result=s,all_results=y,mask=good)
     put(report,dict(split='train',source=sha('src/strike_probe.py'),dictionary=sha('src/response_dictionary.py'),policy=sha(path),n=n,ids=ids,labels=KEYS,
         archive=sha(b),probes=PROBES,physical_steps=sum(m for m,v in sims)+sum(q['steps'] for q in source),trials=len(sims),
-        cpu_s=measure()[0]-usage if H!='Mac' else None,platform=H,wall=time.time()-begin,unusable=int(np.isnan(y[:,:,0]).sum()),
+        cpu_s=measure()[0]-usage if H in ('A','B') else None,platform=H,wall=time.time()-begin,unusable=int(np.isnan(y[:,:,0]).sum()),
         cases=[{k:d for k,d in q.items() if k not in ['fragment','replay']} for q in source],used=[q['i'] for q,k in zip(valid,good) if k]))
     return s
 def bracket(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     path=Path('servers',name[6],'output/candidates',name,'latest.npz');w=weights(path)
     y=np.load('logs/strike-'+name+'.npz')['result']
     ids=read('queue/stride.json')['normal']

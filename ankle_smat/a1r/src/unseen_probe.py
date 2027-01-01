@@ -1,4 +1,6 @@
 """Re-test extreme two- and three-case scores on ten ordinary training resets. No development data."""
+from host_gate import require_worker
+require_worker()
 from exchange_study import *
 def get_candidate(root,epoch,choice):
     q=read(root/'summary.json');c=q['spec']
@@ -33,7 +35,7 @@ def get_candidate(root,epoch,choice):
     assert len(eligible)==10 and len(set(eligible))==10
     return actor(x),w,eligible,sub,proof
 def compare_once(key,j,z):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     name='cycle-'+key[0]+'-'+key[1:].zfill(5)
     root=Path('servers',name[6],'output/candidates',name,'search')
     w,u,ids,trial,evidence=get_candidate(root,j,z)

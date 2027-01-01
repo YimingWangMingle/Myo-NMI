@@ -1,4 +1,6 @@
 """Measure how isolated tonic and paired muscle commands change foot contact and knee motion in training."""
+from host_gate import require_worker
+require_worker()
 from anchor_study import *
 from toe_release import release_profile
 from support_profile import cycle_signals
@@ -42,7 +44,7 @@ def response(job):
     assert np.isfinite(z).all()
     return dict(r,measures=z,release=q),y
 def scan(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     p=Path('servers',name[6],'output/candidates',name,'latest.npz')
     w=weights(p);x=trials();ids=read('queue/stride.json')['normal'][:4]
     with concurrent.futures.ProcessPoolExecutor(5,mp_context=multiprocessing.get_context('fork'),initializer=init_worker) as pool:

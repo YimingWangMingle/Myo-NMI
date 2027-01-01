@@ -1,4 +1,6 @@
 """Search a smooth excitation residual from a complete cloned training reset only."""
+from host_gate import require_worker
+require_worker()
 from diagnose import *
 from collections import defaultdict
 import copy

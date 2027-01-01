@@ -1,4 +1,6 @@
 """Pre-authorized human-only succession, with measured training-only pulse responses."""
+from host_gate import require_worker
+require_worker()
 from axis_run import *
 import axis_run as last
 import pulse_study as study

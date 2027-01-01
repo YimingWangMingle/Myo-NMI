@@ -1,4 +1,6 @@
 """Training-only assignment of bilateral exchange error to actions in the same episode."""
+from host_gate import require_worker
+require_worker()
 from intervention import CycleLane,lowpass,events,P,HZ,target,np,bank
 def transfer_values(curve,a,side,indices,period):
     # Phase zero is the ordinary confirmed onset. No alignment or time shift optimization.
@@ -61,7 +63,7 @@ class TransferLane(CycleLane):
         return data
 def diagnostic(tag):
     from recovery_replay import H,Path,read,sha,put,replay,init_worker,concurrent,multiprocessing
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     p=Path('servers',tag[6],'output/candidates',tag,'latest.npz');v=read('queue/stride.json')
     dest=Path('logs')/('credit-'+tag);dest.mkdir(exist_ok=True)
     from basis import make
@@ -90,7 +92,7 @@ def diagnostic(tag):
         regular.append([r['index'],sat,seen])
         for row in a:records.append(dict(row,start=r['index']))
     doc=dict(parent=sha(p),tag=tag,raw=raw,physical=sum(x['steps'] for x in raw),saturation=regular,contacts=records,
-             platform='Mac',split='train',cost=sha('src/load_credit.py'),n=len(regular),events=len(records))
+             platform=require_worker(),split='train',cost=sha('src/load_credit.py'),n=len(regular),events=len(records))
     put(dest/'diagnosis.json',doc);print(tag,len(regular),len(records),np.sum(regular,0)[1:],flush=True)
 if __name__=='__main__':
     import sys

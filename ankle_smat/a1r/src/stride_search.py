@@ -3,6 +3,8 @@
 The phase fit only builds offline search directions. Neither phase nor a reference enters the
 actor. All optimization rollouts start in the training bank. Development is scored by block.py.
 """
+from host_gate import require_worker
+require_worker()
 from landing import *
 from gait import features,error
 from adapt import init_lane
@@ -92,7 +94,7 @@ def optimize(folder,path,spec):
     checks=spec['normal'][-6:]+spec['hard'][-2:]
     cases=spec['normal'][:-6]
     assert set(checks).isdisjoint(cases)
-    start=time.time();cpu0=measure()[0] if H!='Mac' else 0;count=0;sub=0
+    start=time.time();cpu0=measure()[0] if H in ('A','B') else 0;count=0;sub=0
     pop=spec['population'];stage=spec['epochs'];n=spec['replicas'];dim=k*len(mus)
     def update(rows):
         nonlocal count,sub
@@ -147,7 +149,7 @@ def optimize(folder,path,spec):
         for x,y in zip(examples,scores[idx]['all'],strict=True):
             assert x['steps']==y['steps'] and x['speed']==y['speed'] and x['clearance']==y['clearance']
             if x['ok']:np.testing.assert_array_equal(x['err'],y['err'])
-    cpu1=measure()[0] if H!='Mac' else 0
+    cpu1=measure()[0] if H in ('A','B') else 0
     put(dest/'summary.json',dict(spec=spec,parent=sha(path),proposal=sha(dest/'initial.npz'),stats=stats,epochs=epochs,checked=checks,
       validation=scores,selected=idx,control_steps=count,physical_steps=sub,cpu_s=cpu1-cpu0,wall=time.time()-start,code=sha('src/stride_search.py'),ppo=False))
 def plan(seed,prior,normal,hard,variant,scale=.24):

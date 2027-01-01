@@ -1,4 +1,6 @@
 """Pre-authorized human-only succession, with an effective moment arm study."""
+from host_gate import require_worker
+require_worker()
 from guarded_run import *
 import guarded_run as last
 import axis_study as study

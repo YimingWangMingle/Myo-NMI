@@ -1,4 +1,6 @@
 """Maintain a single A-side writer with ordinary-walk regression checks after each rolling recovery search."""
+from host_gate import require_worker
+require_worker()
 import balance_run as agent
 import retention
 from balance_run import *

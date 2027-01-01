@@ -1,4 +1,6 @@
 """Run the muscle bias experiment with the unchanged A1-R authorization and physics."""
+from host_gate import require_worker
+require_worker()
 from anchor_run import *
 import anchor_run as last
 import tone_study as study

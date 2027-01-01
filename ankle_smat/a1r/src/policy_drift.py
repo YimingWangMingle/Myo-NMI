@@ -1,7 +1,9 @@
 """Paired human policy comparisons on 18 training starts, with no teaching or development data."""
+from host_gate import require_worker
+require_worker()
 from moment_probe import *
 def diagnose(tag,pool):
-    assert H=='Mac' and tag[:8] in ('cycle-A-','cycle-B-')
+    assert require_worker() in ('A','B') and tag[:8] in ('cycle-A-','cycle-B-')
     folder=Path('servers',tag[6],'output/candidates',tag)
     receipt=read(Path('logs',tag[6]+'-candidates-'+tag+'-sync.json'))
     assert receipt['verified']

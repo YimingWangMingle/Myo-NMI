@@ -1,4 +1,6 @@
 """Infer exact partial-interval lengths for the two terminated train-only elite checks."""
+from host_gate import require_worker
+require_worker()
 from landing import *
 from idle import background
 def count():

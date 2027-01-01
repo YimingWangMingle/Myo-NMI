@@ -1,4 +1,6 @@
 """Check constrained steps on the training bank and the independent frozen human network on development."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 import saturation_review as reports
 from saturation_review import short

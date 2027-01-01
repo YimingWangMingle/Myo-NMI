@@ -1,4 +1,6 @@
 """Search changes across the original three human network layers with a fixed A1-R gate."""
+from host_gate import require_worker
+require_worker()
 from renew_run import *
 import renew_run as last
 import deep_study as study

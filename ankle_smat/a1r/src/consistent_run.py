@@ -1,4 +1,6 @@
 """Training-only, independent muscle changes with matched mini-cohorts and mandatory A1-R gating."""
+from host_gate import require_worker
+require_worker()
 from exchange_run import *
 import exchange_run as last
 import consistent_study as study

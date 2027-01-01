@@ -1,4 +1,6 @@
 """Meeting clips from immutable evaluation archives, without teacher intervention."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 records={'A':('R1_recovery','bare-A-00020','cycle-A-00002','起步保持训练'),'B':('R2_gait','bare-B-00005','cycle-B-00001','落地示范迁移')}
 def source(h):

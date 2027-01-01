@@ -1,4 +1,6 @@
 """Local recruitment directions for offline training. Project through the model's active joint equalities."""
+from host_gate import require_worker
+require_worker()
 from toe_release import *
 from load_response import _original_sweep
 @lru_cache(None)
@@ -45,7 +47,7 @@ def proof(d):
     assert error<1.e-7 and power<1.e-7
     return dict(force=error,projection=power,reduced=two_legs(J*g[:,None]),uncoupled=two_legs(raw*g[:,None]),total=N.T@d.qfrc_actuator,raw=raw.T@d.actuator_force)
 def measure_policy(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     p=Path('servers',name[6],'output/candidates',name,'latest.npz')
     w=weights(p);e=sim();m=e.m;d=e.d;feet=foot_ids(m);act=load()[1].actor
     ids=read('queue/stride.json')['normal'][:4];records=[];steps=0

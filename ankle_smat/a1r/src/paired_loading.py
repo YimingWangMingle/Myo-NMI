@@ -1,4 +1,6 @@
 """Learn a bilateral load exchange in isolated ordinary training windows. Never use this pulse at evaluation."""
+from host_gate import require_worker
+require_worker()
 from tone_study import *
 from gait import lowpass
 from training_buffer import align
@@ -68,7 +70,7 @@ def penalties(out,z,base,variant):
     aggregate=.76*cost.mean(1)+.24*cost.max(1)+.12*np.mean(z**2,(1,2))
     return aggregate,data
 def probe(name,seed=6447):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     file=Path('servers',name[6],'output/candidates',name,'latest.npz');w=weights(file)
     q=read('queue/stride.json');rng=np.random.default_rng(seed)
     source=q['normal'][:16];count=0;start=time.time()

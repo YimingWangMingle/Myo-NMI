@@ -1,4 +1,6 @@
 """Seventh milestone. All development panels use the original scores. Loading analysis uses the training split."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 def short(n):return n[6]+str(int(n[8:]))
 def pair(h):

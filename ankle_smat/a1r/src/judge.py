@@ -1,4 +1,6 @@
 """Two independent reductions. The original gate and gait.condition remain authoritative."""
+from host_gate import require_worker
+require_worker()
 from basis import *
 import csv
 def confirm(ok,msg):
@@ -18,7 +20,7 @@ def trajectory(r,path,model):
         for k,h in r['fields'].items():confirm(arr(z[k])==h,'altered '+k)
         confirm(not z['command_N'].any(),'nonzero input')
         w=weights(model);f=load()[1].actor
-        if H!='Mac':
+        if H in ('A','B'):
             for x,a in zip(z['obs'][:-1],z['action'][:-1],strict=True):confirm(np.array_equal(f(w,x),a),'actor changed')
         on,hit=events(z['vgrf_N'])
         confirm(np.array_equal(hit,z['hit']) and np.array_equal(on,z['on']),'contact')
@@ -27,12 +29,7 @@ def trajectory(r,path,model):
             g=compare(z,r['mass_kg'])
             confirm(g is not None,'missing stride')
             x=np.asarray(r['gait']['per_side']);y=g['per_side']
-            if H=='Mac':
-                # Secondary Mac diagnostic only. All scoring uses untouched Linux values and tolerances.
-                confirm(np.array_equal(x<=P['tol'],y<=P['tol']),'cross-platform classification')
-                with open('logs/mac-numeric.jsonl','a') as f:f.write(json.dumps(dict(policy=r['policy'],cid=r['cid'],index=r['index'],delta=float(abs(x-y).max())))+'\n')
-                confirm(np.max(abs(x-y))<=1.e-11,'Mac archive drift')
-            else:confirm(np.array_equal(x,y),'inconsistent full stride data')
+            confirm(np.array_equal(x,y),'inconsistent full stride data')
 def group(rows,cid,digest):
     rows=sorted(rows,key=lambda r:r['index'])
     confirm([r['index'] for r in rows]==list(range(24)),'duplicate or missing start')

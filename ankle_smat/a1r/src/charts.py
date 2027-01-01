@@ -1,4 +1,6 @@
 """Stage charts derive from complete frozen records. No curves enter ranking."""
+from host_gate import require_worker
+require_worker()
 from basis import *
 import matplotlib
 matplotlib.use('Agg')

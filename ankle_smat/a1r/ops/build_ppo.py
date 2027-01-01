@@ -1,3 +1,8 @@
+import sys as _a1sys
+from pathlib import Path as _A1Path
+_a1sys.path.insert(0,str(_A1Path(__file__).resolve().parents[1]/"src"))
+from host_gate import require_worker
+require_worker()
 from pathlib import Path as F
 s=F('runtime/ppo_original.py').read_text()
 s='''"""Original eight-lane PPO, A1-R inputs, restricted to the human networks."""

@@ -1,4 +1,6 @@
 """Reconstruct a single, non-selected *training* proposal without mixing network checkpoints."""
+from host_gate import require_worker
+require_worker()
 from stance_study import *
 from support_profile import cycle_signals
 def ranking(v):
@@ -44,7 +46,7 @@ def restore_candidate(root,idx,parent):
     for a,v in zip(alt[:4],w[:4],strict=True):np.testing.assert_array_equal(a,v)
     return alt
 def profile(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     h=name[6]
     f=Path('servers',h,'output/candidates',name)
     d=read(Path('servers',h,'output/decisions',name+'.json'))

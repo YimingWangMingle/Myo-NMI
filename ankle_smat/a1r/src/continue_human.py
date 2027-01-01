@@ -1,4 +1,6 @@
 """One guarded entry for manual resumes. Use the most recent A-issued worker version."""
+from host_gate import require_worker
+require_worker()
 from balance_run import *
 def resume():
     if H!='A' or not (Q/'recover-reserve.json').exists() or (Q/'after-bare.json').exists() or (OUT/'approved-bare.json').exists():

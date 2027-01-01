@@ -1,4 +1,6 @@
 """Finite excitation targets for the single human actor. A grants both roles at a clean handover."""
+from host_gate import require_worker
+require_worker()
 from contact_run import *
 import contact_run as prior
 import excitation as fx

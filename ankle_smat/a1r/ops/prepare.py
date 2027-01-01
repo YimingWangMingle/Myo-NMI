@@ -1,3 +1,8 @@
+import sys as _a1sys
+from pathlib import Path as _A1Path
+_a1sys.path.insert(0,str(_A1Path(__file__).resolve().parents[1]/"src"))
+from host_gate import require_worker
+require_worker()
 import os,hashlib,json,shutil,subprocess
 from pathlib import Path as F
 import numpy as np

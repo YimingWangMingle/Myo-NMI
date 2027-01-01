@@ -1,4 +1,6 @@
 """Resume the ankle study without re-collecting completed populations. Isolate multiprocessing targets."""
+from host_gate import require_worker
+require_worker()
 import multiprocessing
 import balance_run as worker
 from balance_run import *

@@ -1,4 +1,6 @@
 """Compare transient vs sustained groups of muscle excitations on paired, unmodified training trajectories."""
+from host_gate import require_worker
+require_worker()
 from strike_probe import *
 from training_buffer import align
 GROUPS_HOLD=[
@@ -25,7 +27,7 @@ def holding(side,spec):
     for i,a in GROUPS_HOLD[k].items():u[:,side,i]=2.*amp*a*gate
     return u.reshape(len(t),26)
 def diagnose_hold(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     v=read('queue/stride.json');p=Path('servers',name[6],'output/candidates',name,'latest.npz');w=weights(p)
     specs=variants()
     with concurrent.futures.ProcessPoolExecutor(5,mp_context=multiprocessing.get_context('fork'),initializer=init_worker) as pool:

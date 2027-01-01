@@ -1,4 +1,6 @@
 """Check the stance stiffness hypothesis using training states and actuator moment arms."""
+from host_gate import require_worker
+require_worker()
 from landing import *
 def groups(m,d):
     k=np.array([m.joint('knee_angle_'+j).dofadr[0] for j in 'rl'])
@@ -41,7 +43,7 @@ def inspect(p,ids,out):
     put(out.with_suffix('.json'),dict(info=rows,archive=sha(out.with_suffix('.npz')),mean={n:t for n,t in zip(names,m)},steps=sum(x['physical'] for x in rows),cycles=len(arr0),platform=H))
     for k in (0,1,2,3,4,6,7,8,11,12,17,18):print(names[k],np.round(m[k,::10],2))
 if __name__=='__main__':
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     p=Path(sys.argv[1])
     assert p.is_relative_to('servers') or p.is_relative_to('inputs/policy') or p.is_relative_to('exchange/stride')
     inspect(p,[0,1,2,3,4],Path('logs','torque-'+sha(p)[:8]))

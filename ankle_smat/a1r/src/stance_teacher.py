@@ -1,4 +1,6 @@
 """Train-bank intervention probes. The current and previous contact are the only timing signals."""
+from host_gate import require_worker
+require_worker()
 from hold_probe import *
 from support_profile import cycle_signals
 def envelopes():
@@ -55,7 +57,7 @@ def sustained_trial(job):
         err=error(a,desired())[1] if good else None,bend=a['curves'][:,1,6:32].mean(1) if good else None)
     return row,z if record else None
 def compare(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     p=Path('servers',name[6],'output/candidates',name,'latest.npz');w=weights(p)
     ids=read('queue/stride.json')['normal'][:4];cases=envelopes()
     with concurrent.futures.ProcessPoolExecutor(5,mp_context=multiprocessing.get_context('fork'),initializer=init_worker) as pool:

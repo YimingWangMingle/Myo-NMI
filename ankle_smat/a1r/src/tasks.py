@@ -1,4 +1,6 @@
 """Single writer tasks. Partial files are invisible to consumers, failed tasks retained."""
+from host_gate import require_worker
+require_worker()
 from basis import *
 import socket,fcntl,threading,multiprocessing,concurrent.futures,traceback,subprocess,signal,collections
 from replay import simulate
@@ -30,7 +32,7 @@ def inventory():
     for cid in C:
         r=simulate(cid,0,seconds=.5)
         result['models'][cid]=dict(model=r['model'],q=r['q_hash'],v=r['v_hash'],action=r['action_hash'])
-    if H!='Mac':
+    if H in ('A','B'):
         import torch as th
         th.set_num_threads(1);assert th.__version__==LOCKED['environment']['torch']
         saved=th.load(T/'latest.pt',map_location='cpu',weights_only=False)

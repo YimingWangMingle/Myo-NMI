@@ -1,4 +1,6 @@
 """A-only dispatch of the next set of human experiments, after a complete existing block."""
+from host_gate import require_worker
+require_worker()
 import supervisor as s
 from supervisor import *
 import stride_search as opt

@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest,multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 from tempo_run import *

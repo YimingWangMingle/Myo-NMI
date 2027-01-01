@@ -1,4 +1,6 @@
 """Direct parent and child comparisons, with intervention costs and an uncut failed trial."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 def pair(h):
     if h=='A':src=[('A','cycle-A-00023'),('A','cycle-A-00030')];stage='R1_recovery';label='R1  起步踝角恢复'

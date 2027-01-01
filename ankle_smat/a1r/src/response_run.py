@@ -1,4 +1,6 @@
 """Use coordination authority on A to compare loading and startup interventions at a clean block boundary."""
+from host_gate import require_worker
+require_worker()
 from stride_run import *
 import stride_run as v3
 import load_response as lr

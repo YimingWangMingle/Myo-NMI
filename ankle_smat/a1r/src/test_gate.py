@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 from judge import *
 import unittest,copy
 class Checks(unittest.TestCase):

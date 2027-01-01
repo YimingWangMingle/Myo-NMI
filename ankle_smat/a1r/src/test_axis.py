@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 import axis_run as service
 from axis_study import *

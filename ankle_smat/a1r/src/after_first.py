@@ -1,4 +1,6 @@
 """Post-ablation training-only diagnostic. No development observations are used by search."""
+from host_gate import require_worker
+require_worker()
 from recovery import *
 def validate_start_models(tag,arms):
     tasks=[];jobs=[]

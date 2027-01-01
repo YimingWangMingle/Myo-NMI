@@ -1,4 +1,6 @@
 """Pre-authorized human-only succession, with sustained loading interventions."""
+from host_gate import require_worker
+require_worker()
 from pulse_run import *
 import pulse_run as last
 import stance_study as study

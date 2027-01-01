@@ -1,4 +1,6 @@
 """Double support, contact mesh distance and projected muscle leverage. No use by the learner."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 from saturation_review import short
 import saturation_review as reports

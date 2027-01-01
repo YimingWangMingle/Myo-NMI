@@ -1,4 +1,6 @@
 """Compare on-policy precursor fitting with and without post-search action retention."""
+from host_gate import require_worker
+require_worker()
 import retain_service as prev
 from retain_service import *
 import precursor as pc

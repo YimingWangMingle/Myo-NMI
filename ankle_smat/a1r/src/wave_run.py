@@ -1,4 +1,6 @@
 """Run the signed full-stride experiment on B following the three cadence comparisons."""
+from host_gate import require_worker
+require_worker()
 import tempo_run as prior
 from tempo_run import *
 import wave_fit as wave

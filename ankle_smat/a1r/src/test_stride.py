@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 from stride_search import *
 class SearchTests(unittest.TestCase):

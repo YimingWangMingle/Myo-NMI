@@ -1,4 +1,6 @@
 """Re-estimate legal recovery demonstrations for a specific parent. Never train from a development trajectory."""
+from host_gate import require_worker
+require_worker()
 from recovery_replay import *
 from tasks import measure,check
 EMPTY=np.empty((0,26),'f')
@@ -64,7 +66,7 @@ def recover_one(i,path,prior,base,run,seed):
 def create_library(root,path,seed,name,source,audit,v,slots=8):
     check();allow('R1_recovery');hard,normal=curriculum(v,audit)
     assert source.name=='R1_rolling' and path.name=='latest.npz'
-    assert (H=='A' and slots==8 and root.parent.parent==OUT/'candidates') or H=='Mac'
+    assert (H=='A' and slots==8 and root.parent.parent==OUT/'candidates') or require_worker() in ('A','B')
     root.mkdir(parents=True,exist_ok=True)
     meta=dict(parent=sha(path),seed=seed,hard=hard,controls=normal,invalid=audit['invalid'],mode='bare',split='train',source=sha(source/'summary.json'),
               prior=sha('src/recovery_replay.py'),code=sha('src/refresh_library.py'),ppo=False,name=name)
@@ -134,7 +136,7 @@ def fresh_samples(folder,mode):
     assert any(mask) and not all(mask)
     return np.array(x,'f'),np.array(y,'f'),np.asarray(mask,bool),records
 def probe(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     source=Path('servers/A/output')
     path=source/'candidates'/name/'latest.npz';root=Path('logs')/('fit-'+name)
     q=create_library(root,path,226132,name,source/'R1_rolling',read(source/'R1_audit/summary.json'),read('queue/stride.json'),5)

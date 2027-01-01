@@ -1,4 +1,6 @@
 """Compare loaded weights, worker serialization and old/new waveform calculations on a training case."""
+from host_gate import require_worker
+require_worker()
 from toe_release import *
 def equivalence(job):
     j,w=job;e=sim()

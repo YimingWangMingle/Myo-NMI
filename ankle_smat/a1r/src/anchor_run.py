@@ -1,4 +1,6 @@
 """Pre-authorized human-only succession, with training-only orbital alternatives."""
+from host_gate import require_worker
+require_worker()
 from stance_bridge import *
 import stance_bridge as last
 import anchor_study as study

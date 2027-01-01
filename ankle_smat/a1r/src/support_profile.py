@@ -1,4 +1,6 @@
 """Offline load transfer on ordinary training cases. No development initial states or reference shifts."""
+from host_gate import require_worker
+require_worker()
 from wave_fit import *
 from load_response import _original_sweep
 from gait import lowpass
@@ -22,7 +24,7 @@ def cycle_signals(data,mg):
     return np.array(waves),np.array(stats)
 def check_profile(name,ids):
     p=Path('servers',name[6],'output/candidates',name,'latest.npz')
-    assert H=='Mac' and p.exists()
+    assert require_worker() in ('A','B') and p.exists()
     spec=read(Path('servers',name[6],'queue/stride.json'))
     assert set(ids)<=set(spec['normal'])
     w=weights(p);x=[];metrics=[];rows=[]
@@ -45,7 +47,7 @@ def check_profile(name,ids):
     print(name,len(x),'period duty double length',np.round(stats[:,1:].mean(0),3),'force shares',np.round(frac[:,3],3),'knee shares',np.round(frac[:,1],2))
     for j in (1,3,4,6):print(j,np.round(mu[j,::5],2))
 if __name__=='__main__':
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     q=read('servers/A/queue/stride.json')
     sample=q['normal'][:5]
     for s in sys.argv[1:]:check_profile(s,sample)

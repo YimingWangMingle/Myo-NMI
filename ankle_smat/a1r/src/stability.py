@@ -1,4 +1,6 @@
 """Allocate the eight synchronized PPO lanes to recovery practice and long-walk retention."""
+from host_gate import require_worker
+require_worker()
 from bilateral_run import *
 import bilateral_run as bilateral_api
 from intervention import CycleLane

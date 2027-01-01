@@ -1,4 +1,6 @@
 """Safety and motion comparison, preserving the two development falls and the low-force negative result."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 def pair(h):
     if h=='A':names=[47,49];stage='R1_recovery';label='R1  稳定性与踝角验收'

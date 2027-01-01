@@ -1,4 +1,6 @@
 """Verify paired checkpoint tests on the Mac independently of Linux qualification."""
+from host_gate import require_worker
+require_worker()
 from learn_trace import card,stages
 from visual_stage import *
 from saturation_review import short

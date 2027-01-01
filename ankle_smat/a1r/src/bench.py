@@ -1,4 +1,6 @@
 """Time real train-only unassisted starts. No parameter updates or selection."""
+from host_gate import require_worker
+require_worker()
 from diagnose import *
 def sample(job):
     i,seconds=job

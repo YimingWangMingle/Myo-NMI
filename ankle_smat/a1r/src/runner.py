@@ -1,4 +1,6 @@
 """Human-only learner, deterministic full rollouts and explicit checkpoint boundaries."""
+from host_gate import require_worker
+require_worker()
 from ppo import *
 from tasks import pool,simulate
 from judge import evaluate

@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 from response_run import *
 class MechanicsTests(unittest.TestCase):

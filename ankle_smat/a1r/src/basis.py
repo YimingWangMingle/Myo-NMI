@@ -1,4 +1,6 @@
 """A1-R standalone loader. No controller or nonzero requests."""
+from host_gate import require_worker
+require_worker()
 import os,sys,time,math,shutil,subprocess,json,hashlib,functools
 from pathlib import Path
 for k in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS','OMP_NUM_THREADS','BLIS_NUM_THREADS','VECLIB_MAXIMUM_THREADS','LP_NUM_THREADS'):os.environ[k]='1'
@@ -11,7 +13,7 @@ from gait import compare,target,LABELS,condition,from_sim
 from resources import capacity,pressure,lease
 import numpy as np
 import mujoco as mj
-P=read('protocol.yaml');L=read('inputs.lock.json');H=os.environ.get('H','Mac')
+P=read('protocol.yaml');L=read('inputs.lock.json');H=require_worker()
 T=ROOT/'inputs/policy';SIDE='RL';C={int(i):v for i,v in P['conditions'].items()}
 assert __debug__ and L['protocol']==sha('protocol.yaml') and L['git']==P['base']
 assert P['scope']==P['stop_after']=='A1-R' and P['device']=='v1.4' and P['command_N']==[0,0] and P['trainable']==['human_actor','human_critic']

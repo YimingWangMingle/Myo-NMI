@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 from retention_study import *
 import retention_run as runner
 from unittest import TestCase, main

@@ -1,6 +1,8 @@
 """Short interventions from cloned states of the original closed loop. Ordinary training starts only.
 The pulse clock labels offline sensitivities. It is never part of the student's inputs or inference.
 """
+from host_gate import require_worker
+require_worker()
 from axis_basis import *
 from landing import snap,rewind
 PROBES=[(p,j,m) for p in [-9,-5,-1,4,10,16] for j in [0,1] for m in range(2,13)]
@@ -57,7 +59,7 @@ def perturb(s,x):
         if z:q[:,s^contra,m]+=z*np.maximum(0.,1.-np.abs(grid-t)/3.)
     return q.reshape(DURATION,26)
 def diagnostic(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     path=Path('servers',name[6],'output/candidates',name,'latest.npz')
     w=weights(path);v=read('queue/stride.json')
     d=np.eye(len(PROBES))*.34

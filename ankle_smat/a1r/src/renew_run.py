@@ -1,4 +1,6 @@
 """Single-actor human recovery or explicit inter-leg load transfer. Stop at the Bare gate."""
+from host_gate import require_worker
+require_worker()
 from renew_human import *
 import consistent_run as last
 import consistent_study as study

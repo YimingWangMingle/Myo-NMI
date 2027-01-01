@@ -1,4 +1,6 @@
 """Controlled replay of human training proposals with an auxiliary retention term."""
+from host_gate import require_worker
+require_worker()
 from moment_run import *
 import moment_run as last
 import retention_study as study

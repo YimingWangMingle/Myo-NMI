@@ -1,4 +1,6 @@
 """Coordinate single-actor policy searches using paired contact directions."""
+from host_gate import require_worker
+require_worker()
 from tone_run import *
 import tone_run as last
 import exchange_study as study

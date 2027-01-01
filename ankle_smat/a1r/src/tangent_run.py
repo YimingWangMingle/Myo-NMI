@@ -1,4 +1,6 @@
 """Compare unconstrained and velocity-constrained changes, with a fixed A1-R gate."""
+from host_gate import require_worker
+require_worker()
 from deep_run import *
 import deep_run as last
 import tangent_study as study

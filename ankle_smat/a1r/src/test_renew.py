@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 from unittest import TestCase,main
 from tempfile import TemporaryDirectory
 import refresh_fit as fit
@@ -49,7 +51,7 @@ class Renewal(TestCase):
         a=dict(good=10,difficult=6,violations=1,early=6,loss=.13)
         self.assertEqual(fit.pick([a,dict(a,difficult=9,good=9),dict(a,violations=2,difficult=10),dict(a,early=5)]),3)
     def test_lane(self):
-        for role in ('AB' if H=='Mac' else H):
+        for role in H:
             service.install_mode(role)
             c=service.proposal('R1_recovery' if role=='A' else 'R2_gait','bare','joint' if role=='A' else 'gait',16251,T/'latest.pt',
                             self.v['legal'],self.v['hard'],'test','train-only recovery continuity')

@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 import contact_run as ctl
 import extended_observer as watch

@@ -1,4 +1,6 @@
 """Longer, phase-selective changes in preactivation. Estimate their feasibility in the original human policy."""
+from host_gate import require_worker
+require_worker()
 import hold_probe as probe
 from hold_probe import *
 from types import SimpleNamespace
@@ -77,7 +79,7 @@ def trial_set():
     v=np.vstack([np.zeros(len(LABELS)),np.eye(len(LABELS))[:len(LONG)]])
     return np.vstack([v,.62*v[1:],1.33*v[1:]])
 def bracket(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     p=Path('servers',name[6],'output/candidates',name,'latest.npz');w=weights(p)
     ids=read('queue/stride.json')['normal'];design=trial_set()
     with concurrent.futures.ProcessPoolExecutor(5,mp_context=multiprocessing.get_context('fork'),initializer=init_worker) as pool:

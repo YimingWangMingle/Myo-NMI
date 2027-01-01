@@ -1,4 +1,6 @@
 """Use measured spare CPU time for independent, low-priority training-bank verification."""
+from host_gate import require_worker
+require_worker()
 from extended_observer import *
 def assign(size,slots,mem,swap,rate,base,pct,main,phase):
     if mem<2800 or swap>8:return 0,'memory'

@@ -1,4 +1,6 @@
 """Durable branch worker. A issues the only authority to run. No phase can authorize A2."""
+from host_gate import require_worker
+require_worker()
 from block import *
 from selector import *
 import signal,contextlib

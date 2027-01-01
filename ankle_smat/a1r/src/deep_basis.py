@@ -1,4 +1,6 @@
 """Estimate joint directions across the three existing policy layers from training-only trajectories."""
+from host_gate import require_worker
+require_worker()
 from consistent_study import *
 from sequence_event import triggered,ready,points,fields
 from training_buffer import align
@@ -134,7 +136,7 @@ def transfer_step(state,proposals,out,base,c):
     rate=float(np.clip(sd*(1.1 if good else .79),.012,.16))
     return (z+dz,path,d,rate),dict(selected=idx if good else -1,previous=baseval,loss=min(baseval,costs[idx]),pairs=len(ids),scale=rate,costs=costs)
 def pilot(tag,j):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     path=Path('servers',tag[6],'output/candidates',tag,'latest.npz');w=weights(path);c=spec(j)
     dst=Path('logs','deep-'+tag+'-'+str(j));dst.mkdir(parents=True,exist_ok=True)
     if (dst/'summary.json').exists():return

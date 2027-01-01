@@ -1,4 +1,6 @@
 """Keep the transfer control loop but measure toe mesh clearance and preserve early human responses."""
+from host_gate import require_worker
+require_worker()
 from transfer_run import *
 import transfer_run as old
 import guarded_transfer as gt

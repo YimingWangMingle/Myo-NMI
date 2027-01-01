@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 from charts import *
 from movie import pick,segment,film
 from judge import evaluate

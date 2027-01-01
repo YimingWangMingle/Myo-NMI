@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 import forecast_run as f
 from precursor import *

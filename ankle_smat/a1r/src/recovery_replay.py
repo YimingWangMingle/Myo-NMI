@@ -1,4 +1,6 @@
 """Re-test old training residuals on the current bare policy. Only reproducible, legal training continuations can supervise."""
+from host_gate import require_worker
+require_worker()
 from consistent_study import *
 import recovery
 def library(root,i):
@@ -52,7 +54,7 @@ def replay(job):
         put(dest.with_suffix('.json'),result)
     return result
 def probe_recovery(tag):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     v=read('queue/stride.json')
     root=Path('servers/A/output/R1_rolling')
     p=Path('servers',tag[6],'output/candidates',tag,'latest.npz')

@@ -1,4 +1,6 @@
 """Symmetric experiments on training starts. Solve a constrained local model before testing a policy."""
+from host_gate import require_worker
+require_worker()
 from deep_basis import *
 from tasks import check
 def design(rng,j,sd):
@@ -124,7 +126,7 @@ def trial_step(take,state,c,rng,k,metric):
     assert r['loss']<=loss0 and (delta is None)==(not r['fit'])
     return nextstate,r
 def pilot(tag,j):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     path=Path('servers',tag[6],'output/candidates',tag,'latest.npz');w=weights(path);c=spec(j);v=read('queue/stride.json')
     c.update(weights=[.2,5.,.27,3.21,1.76,1.05,.76],scale=.063,frames=292,radius=.215,seed=726971+j)
     dst=Path('logs','tangent-'+tag)

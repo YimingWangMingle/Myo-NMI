@@ -1,4 +1,6 @@
 """Recover only the current human arm. Authority and product checks precede every launch."""
+from host_gate import require_worker
+require_worker()
 from local import *
 def resume_human():
     assert H in ('A','B') and not (ROOT/'STOPPED_AFTER_A1R').exists()

@@ -1,4 +1,6 @@
 """Read-only accepted-state renderer. No integration. Use 1 thread per OSMesa context."""
+from host_gate import require_worker
+require_worker()
 import os
 from basis import *
 from PIL import Image,ImageFont,ImageDraw
@@ -74,7 +76,7 @@ class Stage:
             for k in range(math.floor(x-3),math.ceil(x+3)):
                 rod(np.array([k,yref-.08,.01]),np.array([k,yref+.08,.01]),.008,(.10,.34,.59,.8))
         return Image.fromarray(self.view.render()),y
-import imageio_ffmpeg as ff
+import video_io as ff
 from PIL import ImageOps
 from judge import INITS
 def pick(paths):
@@ -130,7 +132,7 @@ def panel(scene,clip,z,j,part,count,stage):
 def film(path,clips,stage):
     path=Path(path);path.parent.mkdir(exist_ok=True,parents=True)
     t=time.time();p=path.with_suffix('.part.mp4')
-    writer=ff.write_frames(str(p),(1600,900),fps=30,codec='libx264',quality=None,pix_fmt_out='yuv420p',macro_block_size=2,output_params=['-crf','17','-preset','veryfast','-threads','3','-movflags','+faststart'])
+    writer=ff.write_frames(str(p),(1600,900),fps=30,codec='libx264',quality=None,pix_fmt_out='yuv420p',macro_block_size=2,output_params=['-crf','17','-preset','veryfast','-threads','2','-movflags','+faststart'])
     writer.send(None);count=0
     try:
         for idx,r in enumerate(clips):
@@ -159,7 +161,7 @@ def verify(p,clips,stage):
         i+=1
     assert i==n
     contact.save(p.with_suffix('.jpg'),quality=94)
-    data=dict(name=p.name,sha256=sha(p),clips=clips,stage=stage,frames=n,decoded=i,fps=30,duration=n/30,codec=m['codec'],pixel_format=m['pix_fmt'],verification='Mac full decode, first/middle/end sheet',selection='common completed start minimizing absolute speed and terminal lateral deviation from per-condition medians, scaled by .09 m/s and 1 m. Earliest fall by time.')
+    data=dict(name=p.name,sha256=sha(p),clips=clips,stage=stage,frames=n,decoded=i,fps=30,duration=n/30,codec=m['codec'],pixel_format=m['pix_fmt'],verification='Linux server full decode, first/middle/end sheet',selection='common completed start minimizing absolute speed and terminal lateral deviation from per-condition medians, scaled by .09 m/s and 1 m. Earliest fall by time.')
     put(p.with_suffix('.json'),data)
     return data
 def baseline():

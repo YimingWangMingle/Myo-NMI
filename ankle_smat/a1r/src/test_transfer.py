@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 import transfer_run as ctrl
 from transfer_fit import *

@@ -1,4 +1,6 @@
 """Retain authorized training-bank diagnostics until a pending between-block transfer actually starts."""
+from host_gate import require_worker
+require_worker()
 from observer import *
 import observer as monitor_api
 def pending():

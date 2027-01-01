@@ -1,4 +1,6 @@
 """Keep the stance reward numeric and store the grant digest under a distinct key."""
+from host_gate import require_worker
+require_worker()
 from stance_run import *
 import stance_run as origin
 from numbers import Real

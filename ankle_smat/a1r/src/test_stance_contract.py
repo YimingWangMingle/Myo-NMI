@@ -1,4 +1,6 @@
 """Check the numeric reward after the whole decision is assembled, including ticket insertion."""
+from host_gate import require_worker
+require_worker()
 from unittest import TestCase,main,mock
 from pathlib import Path
 import tempfile
@@ -23,7 +25,7 @@ class RewardFields(TestCase):
             for k in ['stability','sustained','stride','stance']:
                 stage.put(q/(k+'.json'),dict(name=k,scope='unit test'))
             rows=[dict(change='standard',candidate='control',sha=stage.sha(init),score=dict(mode='bare'))]
-            for h in ('AB' if stage.H=='Mac' else stage.H):
+            for h in stage.H:
                 with mock.patch.multiple(stage,OUT=Path(d),Q=q,H=h,permit_stance=lambda:None,verify=lambda:data,
                         parent_stance=lambda *args:'control',classify=lambda p:{}),mock.patch.object(stage.s,'analysis',return_value=(None,dict(balanced='control'),0,None)),mock.patch.multiple(bridge,permit_fixed=lambda:None,Q=q):
                     r=bridge.recipe_fixed(None,1,rows)

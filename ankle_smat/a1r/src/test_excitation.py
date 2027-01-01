@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 import finite_run as ctl
 import excitation as fx

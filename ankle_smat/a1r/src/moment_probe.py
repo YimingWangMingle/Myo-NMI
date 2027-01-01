@@ -1,4 +1,6 @@
 """Train-only contact and knee stop measurements using the 50 Hz controller clock."""
+from host_gate import require_worker
+require_worker()
 from foot_moment import *
 def packet_moment(job):
     i,n,w=job;w=align(w)
@@ -83,7 +85,7 @@ def score(rows,c):
     a=np.array([cost(r,y,c) for r,y in rows])
     return float(.78*a.mean()+.22*a.max())
 def compare(tag):
-    assert H=='Mac' and tag in ['cycle-A-00154','cycle-B-00055']
+    assert require_worker() in ('A','B') and tag in ['cycle-A-00154','cycle-B-00055']
     path=Path('servers',tag[6],'output/candidates',tag,'latest.npz');w=weights(path)
     out=Path('logs','muscle-'+tag);t=read(out/'summary.json')
     c=dict(t['config'],weights=[.2,4.6,.29,3.68,1.57,.89,1.2],stop_cost=[9.,2.])

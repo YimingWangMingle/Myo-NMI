@@ -1,4 +1,6 @@
 """Inspect passive joint stop and actuator torques on actual, unmodified training steps."""
+from host_gate import require_worker
+require_worker()
 from knee_feedback import *
 import muscle_axis as axes
 def separate(e):
@@ -33,7 +35,7 @@ def measure_case(job):
     rows=dict(split='train',i=i,mask=arr(bank('train')['state'][i]),ticks=e.tick,nsub=round(e.d.time/DT),ok=bool(e.tick==550 and not e.fell and e.min_gap>=-1.e-8),gap=e.min_gap)
     return rows,phase,np.stack(notes)
 def scan(tag):
-    assert H=='Mac' and tag in ['cycle-A-00154','cycle-B-00055']
+    assert require_worker() in ('A','B') and tag in ['cycle-A-00154','cycle-B-00055']
     path=Path('servers',tag[6],'output/candidates',tag,'latest.npz');w=weights(path)
     out=Path('logs','muscle-'+tag)
     t=read(out/'summary.json');assert t['source']==sha('src/knee_feedback.py') and t['definition']==sha('src/yield_profile.py')

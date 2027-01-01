@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 from tasks import *
 from judge import trajectory
 def one(q):

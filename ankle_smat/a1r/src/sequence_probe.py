@@ -1,4 +1,6 @@
 """Training experiment for several consecutive unassisted weight transfers. Not a development evaluator."""
+from host_gate import require_worker
+require_worker()
 from paired_loading import *
 from landing import snap
 def ready(i,path):
@@ -122,7 +124,7 @@ def update(z0,delta,base,results,scale,moving):
     sd=np.clip(scale*(1.05 if accepted else .735),.009,.124)
     return z0+dz,m,direction,sd,int(ids[0]) if accepted else -1,len(flag)
 def experiment(tag,i=0,seed=61932,epochs=54):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     root=Path('logs')/('sequence-'+tag+'-'+str(i))
     root.mkdir(parents=True,exist_ok=True)
     if (root/'summary.json').exists():return read(root/'summary.json')

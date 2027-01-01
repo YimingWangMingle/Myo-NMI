@@ -1,4 +1,6 @@
 """Normalize only the array storage of actor tensors copied across process boundaries."""
+from host_gate import require_worker
+require_worker()
 from basis import *
 from load_response import _original_sweep
 def align(w):

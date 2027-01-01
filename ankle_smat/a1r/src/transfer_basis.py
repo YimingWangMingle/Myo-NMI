@@ -1,4 +1,6 @@
 """Train-only output directions from loading and unloading pairs, including delays in muscle recruitment."""
+from host_gate import require_worker
+require_worker()
 import excitation as ex
 from excitation import *
 from load_response import _original_sweep
@@ -58,7 +60,7 @@ def actor(w,beta,x):
 def norm_state(x):
     return np.sqrt(np.mean(x*x))
 def local_check(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     path=Path('servers',name[6],'output/candidates',name,'latest.npz')
     spec=read('servers/A/queue/stride.json')
     w=weights(path);fit=spec['normal'][:6];hold=spec['normal'][6:9]
@@ -75,7 +77,7 @@ def local_check(name):
         res.append(dict(coeff=x,rows=[r for r,y in sub],median=y))
         if len(items):cost0.append((y[3]+.018*y[1],k,np.round(y[[1,3,4,6]],4),len(items)))
     print(name,len(hold),cost0[:1],sorted(cost0)[:5])
-    put(Path('logs',name+'-transfer-sweep.json'),dict(provenance='Mac training diagnostics',model=sha(path),source=sha('src/transfer_basis.py'),split='train',
+    put(Path('logs',name+'-transfer-sweep.json'),dict(provenance=require_worker()+' training diagnostics',model=sha(path),source=sha('src/transfer_basis.py'),split='train',
         fit=fit,hold=hold,substeps=sum(r['nsub'] for r,y in first+d),training=False,stats=n,directions=res))
 if __name__=='__main__':
     for model in sys.argv[1:]:local_check(model)

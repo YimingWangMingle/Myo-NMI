@@ -1,4 +1,6 @@
 """Additional 30-second train-only contact regression when the ten-second queue is empty."""
+from host_gate import require_worker
+require_worker()
 from observer import *
 import observer as monitor_api
 from local import running

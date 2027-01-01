@@ -1,4 +1,6 @@
 """Evaluate support reaction changes within a fixed A1-R human model."""
+from host_gate import require_worker
+require_worker()
 from tangent_run import *
 import tangent_run as last
 import moment_study as study

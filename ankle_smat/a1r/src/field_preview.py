@@ -1,8 +1,10 @@
 """One complete optimization panel on Mac with ordinary training resets only. Not a PPO unit."""
+from host_gate import require_worker
+require_worker()
 from consistent_study import *
 import consistent_run as service
 def pilot(tag):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     path=Path('servers',tag[6],'output/candidates',tag,'latest.npz')
     v=read('queue/stride.json')
     service.setup_consistent()
@@ -30,7 +32,7 @@ def pilot(tag):
         proof,n,u=gather(pool,f,'validation',beta,w,np.array([top,state['top']]),validate,720)
         sub+=n;ticks+=u
     report=[grade_test(rows,c) for rows in proof]
-    put(f/'pilot.json',dict(platform='Mac',split='train',scope='A1-R',case=tag,source=sha('src/field_preview.py'),spec=c,panel=ids,
+    put(f/'pilot.json',dict(platform=require_worker(),split='train',scope='A1-R',case=tag,source=sha('src/field_preview.py'),spec=c,panel=ids,
          test=validate,physical=sub,control=ticks,steps=stats,fit=fit,result=report,weight=state['top'],ppo=False))
     print('paired',[(e['safe'],e['hard'],round(e['loss'],3)) for e in report])
 if __name__=='__main__':

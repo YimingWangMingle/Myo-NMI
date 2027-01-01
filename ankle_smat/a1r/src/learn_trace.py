@@ -1,4 +1,6 @@
 """Measure losses, correction coverage and unassisted continuation across each training checkpoint."""
+from host_gate import require_worker
+require_worker()
 from refresh_fit import *
 def stages(name):
     root=Path('servers/A/output');case=root/'candidates'/name
@@ -18,7 +20,7 @@ def stages(name):
         data.append(dict(label=label,path=str(p),model=sha(p),teacher=int(mask.sum()),retained=int((~mask).sum()),fit=float(mse[mask].mean()),control=float(mse[~mask].mean()),hold=keep))
     return data
 def run(names):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     v=read('queue/stride.json');hard=v['hard']
     root=Path('logs/train-transfer');root.mkdir(exist_ok=True)
     with concurrent.futures.ProcessPoolExecutor(5,mp_context=multiprocessing.get_context('fork'),initializer=init_worker) as pool:

@@ -1,4 +1,6 @@
 """Measure state-dependent knee and ankle responses in unassisted training rollouts."""
+from host_gate import require_worker
+require_worker()
 from tangent_fit import *
 from toe_release import features_early
 from numpy import pi
@@ -101,7 +103,7 @@ def apply(w,beta,v):
     p=np.einsum('i,ijk->jk',v,beta)
     return (*w[:4],(w[4]+p[:,:128]).astype('f'),(w[5]+p[:,128]).astype('f'))
 def test_path(tag):
-    assert H=='Mac' and tag in ['cycle-A-00154','cycle-B-00055']
+    assert require_worker() in ('A','B') and tag in ['cycle-A-00154','cycle-B-00055']
     path=Path('servers',tag[6],'output/candidates',tag,'latest.npz');w=weights(path)
     out=Path('logs','gain-'+tag);out.mkdir(exist_ok=True)
     if (out/'summary.json').exists():return

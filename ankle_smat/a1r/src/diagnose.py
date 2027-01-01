@@ -1,4 +1,6 @@
 """R1 initialization audit and R2 unassisted momentum control. Train bank only."""
+from host_gate import require_worker
+require_worker()
 from tasks import *
 from replay import advance
 from gait import lowpass,RULE

@@ -1,6 +1,8 @@
 """Fill measured spare CPU with an independent receding-horizon recovery experiment.
 Linux SCHED_IDLE cannot displace the PPO sampling workers. The experiment has a finite input list.
 """
+from host_gate import require_worker
+require_worker()
 from landing import *
 from selector import *
 import resource

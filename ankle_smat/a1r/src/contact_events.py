@@ -1,4 +1,6 @@
 """Offline event diagnosis. Reconstruct mesh heights at logged poses, without stepping the model."""
+from host_gate import require_worker
+require_worker()
 from basis import *
 import functools
 def locations(m,g):
@@ -57,5 +59,5 @@ def diagnose(name):
     print(name,n,stats['affected'],stats['events'],[(v['off'],v['duration'],v['gap'],v['since_other']) for v in observed[:6]])
     if observed:print(np.round(observed[0]['signals'][5:14],1))
 if __name__=='__main__':
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     for n in sys.argv[1:]:diagnose(n)

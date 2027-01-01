@@ -1,4 +1,6 @@
 """Compare verified parent/child rollouts on the first zero-overrun policy and cadence branch."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 def pair(h):
     if h=='A':names=[30,37];stage='R1_recovery';label='R1  双侧踝角与起步稳定'

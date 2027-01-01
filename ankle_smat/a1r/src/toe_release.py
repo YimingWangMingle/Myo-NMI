@@ -1,4 +1,6 @@
 """Estimate toe-off stability in training trajectories without modifying the original contact detector."""
+from host_gate import require_worker
+require_worker()
 import transfer_fit as lineage
 from transfer_fit import *
 from load_response import _original_sweep
@@ -88,7 +90,7 @@ def new_actor(w,beta,x):
     assert x.shape==(len(CHANNELS)+2,) and np.isfinite(x).all()
     return ex.project_finite(w,beta,x,ex.GROUPS)
 def check_train(tag):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     w=weights(Path('servers',tag[6],'output/candidates',tag,'latest.npz'))
     ids=read('queue/stride.json')['normal']
     with concurrent.futures.ProcessPoolExecutor(4,mp_context=multiprocessing.get_context('fork'),initializer=init_worker) as pool:

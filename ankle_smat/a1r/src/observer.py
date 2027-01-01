@@ -1,4 +1,6 @@
 """Fill otherwise idle core time with matched, train-only recovery and stride audits."""
+from host_gate import require_worker
+require_worker()
 from stride_run import verify
 from stride_search import *
 from idle import background

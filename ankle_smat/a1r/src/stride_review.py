@@ -1,4 +1,6 @@
 """Independent Mac diagnosis and meeting cut for an intact human network."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 from selector import *
 def paths(h):

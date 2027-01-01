@@ -1,17 +1,20 @@
 """Construct human policy search directions from two-foot load-exchange measurements.
 The short windows are not validated teachers. They do not enter BC, PPO batches or the evaluator.
 """
+from host_gate import require_worker
+require_worker()
+from provenance import producer,evidence_digest
 from paired_loading import *
 from tone_study import features_early
 import tone_study as tonic
 def derive(tag):
-    assert H=='Mac' and tag.startswith('cycle-')
+    assert require_worker() in ('A','B') and tag.startswith('cycle-')
     src=Path('logs','exchange-'+tag)
     r=read(src.with_suffix('.json'))
-    assert r['platform']=='Mac' and r['mode']=='bare' and r['scope']=='A1-R' and r['evidence_only'] and r['name']==tag
+    assert r['platform'] in ('A','B','Mac') and r['mode']=='bare' and r['scope']=='A1-R' and r['evidence_only'] and r['name']==tag
     assert r['actor']==sha(Path('servers',tag[6],'output/candidates',tag,'latest.npz'))
     assert r['split']=='train' and set(r['ids'])<=set(read('queue/stride.json')['normal']) and r['archive']==sha(src.with_suffix('.npz'))
-    assert r['source']==sha('src/paired_loading.py') and all(q['split']=='train' for q in r['cases'])
+    assert r['source']==evidence_digest('src/paired_loading.py',r['source'],'exchange') and all(q['split']=='train' for q in r['cases'])
     with np.load(src.with_suffix('.npz')) as z:
         response=z['measures']
         # Only directions reproduced in every available training window may seed the basis.
@@ -25,7 +28,7 @@ def derive(tag):
             scope=r['scope'],mode=r['mode'],definition=sha('src/exchange_basis.py'))
     return result
 def export():
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     folder=Path('queue','paired-loading.json')
     entries=[derive(k) for k in ['cycle-A-00121','cycle-B-00043']]
     if not folder.exists():put(folder,entries)
@@ -39,8 +42,8 @@ def witnesses():
     v=read('queue/paired-loading.json')
     assert len(v)==2 and {a['name'][6] for a in v}==set('AB')
     for r in v:
-        assert r['scope']=='A1-R' and r['mode']=='bare' and r['platform']=='Mac' and r['split']=='train' and r['evidence_only'] is True
-        assert r['selection']>0 and r['source']==sha('src/paired_loading.py') and r['definition']==sha('src/exchange_basis.py')
+        assert r['scope']=='A1-R' and r['mode']=='bare' and r['platform'] in ('A','B','Mac') and r['split']=='train' and r['evidence_only'] is True
+        assert r['selection']>0 and r['source']==evidence_digest('src/paired_loading.py',r['source'],'exchange') and r['definition']==evidence_digest('src/exchange_basis.py',r['definition'],'exchange')
         assert r['n_train']==6 and set(r['indices'])<=set(r['used'])<=set(read('queue/stride.json')['normal'])
         assert 8<len(r['indices'])<=len(r['used'])==16
         assert np.isfinite(waveform(np.asarray(r['prototype']))).all()
@@ -117,7 +120,7 @@ def direct():
         z[k+j,indices]=.53
     return z
 def test_projection(tag):
-    assert H=='Mac';v=read('queue/stride.json')
+    assert require_worker() in ('A','B');v=read('queue/stride.json')
     path=Path('servers',tag[6],'output/candidates',tag,'latest.npz');w=weights(path)
     ids=v['normal'][16:26];hold=v['normal'][26:30];x=direct()
     c=dict(regularization=.15,stretch=56.,shift=0.,which=int(tag[6]=='B'))

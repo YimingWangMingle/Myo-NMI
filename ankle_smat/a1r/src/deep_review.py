@@ -1,4 +1,6 @@
 """Check a four-contact experiment and the same architecture operating on unseen training starts."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 import saturation_review as reports
 from saturation_review import short

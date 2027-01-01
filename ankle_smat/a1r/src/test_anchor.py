@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 from unittest import TestCase,main
 from anchor_study import *
 import anchor_run as service

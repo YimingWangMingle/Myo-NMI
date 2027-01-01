@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 from unittest import TestCase,main
 from tempfile import TemporaryDirectory
 from tangent_study import *

@@ -1,4 +1,6 @@
 """Resumable 62-rollout human arm with immutable admission, BC and deterministic screens."""
+from host_gate import require_worker
+require_worker()
 from runner import *
 from judge import trajectory
 from tasks import Q,task,math,concurrent,traceback

@@ -2,13 +2,17 @@
 
 从已审计的 A0-R 提交 7aac647344e51e025e7e0140cecdec9aa678e0a6 建独立运行目录。只训练两个人体网络。策略输出 26 路兴奋，价值网络只在 PPO 更新时参与。原 A0-R 保持禁训。设备只读，双侧请求固定为零。
 
+## 执行位置与断点
+
+本项目只允许服务器 A、B 执行计算。Mac 只负责编辑、SSH 调度与监控、查看结果、备份及传输完整性核验。任何测试、搜索、数据处理、图表、解码、打包和归档验证也必须在已登记的服务器执行。遇到断连时先核对远端任务和互斥锁，禁止本地补算。禁止把角色字符串当成主机认证。
+
+续跑时从已验证的私有运行目录及两台机器的预检清单开始。由操作者经各自可信 SSH 通道逐台核实机器、运行目录、CPU 分配、输入锁与授权截止时间。每台机器的私有登记文件 ops/compute-pins.json 绑定同一运行编号、输入摘要及两个不同的主机指纹，权限限所有者写。切换实例、重启或变更目录后必须重新核验。计算前在对应主机运行 `python -B src/host_gate.py "$H"` 和 `python -B src/test_hosts.py`。本库不附带主机登记和私有输入。历史源码仅用于核对已归档数据的生成者，保存于私有工作目录 work/legacy-locked/src，不在该目录执行程序。
+
 ## 所需输入
 
 本仓库仅含自写实现与方法。另需授权的 v1.4 完整包、A0-R 归档、已校验的第 56 段模型与优化器、旧训练工作区、训练起点及锁定的开发参考。禁止将原始材料加入仓库。首次准备时将本目录的 src、ops 和 protocol.yaml 复制到独立的新工作区。工作区的 checkout 指向上述基准提交，logs/protocol.md 为验收书。环境变量 Z、P、V 依次指向 A0-R 归档、旧训练工作区、v1.4 包。按 A0-R Linux 栈使用 Python 3.12、NumPy 2.2.6、MuJoCo 3.4.0、Torch 2.9.0+cpu。原始判分器来自同一基线。
 
 ```sh
-python -B ops/prepare.py
-cp inputs/lease.json ops/lease.json
 python -B src/test_gate.py
 python -B src/tasks.py inspect
 ```
@@ -29,7 +33,7 @@ python -B src/charts.py
 python -B src/movie.py
 ```
 
-图表和渲染另需 Matplotlib、Pillow、可用的中文字体、imageio-ffmpeg 和离屏图形环境。Mac 的浮点复算仅做诊断。正式结果只读 Linux 原始全精度结果，旧权重的复现断言只用于 R0。独立起点和真人数据不参与本轮。
+图表和渲染另需 Matplotlib、Pillow、可用的中文字体、系统 FFmpeg 和 ffprobe 和离屏图形环境。正式结果只读 Linux 原始全精度结果，旧权重的复现断言只用于 R0。独立起点和真人数据不参与本轮。
 
 ## R1 和 R2 首轮对照
 
@@ -60,7 +64,7 @@ python -B src/wear.py validate-mass
 
 ### 承重响应诊断
 
-在 Mac 用 `python -B src/moments.py inputs/policy/latest.npz` 记录固定训练起点的膝关节力矩，用 `python -B src/test_response.py` 检验初态、输出层与物理一致性。力臂只用于测量。在 A 机的 `exchange/stride` 私有目录中按原名放入 B 机第 4、5、7 个周期候选的冻结权重、训练配置与完整评估摘要。三次源 SHA 必须与 Mac 备份相符。这些权重不再计入 A 机的新增训练步数。
+在 授权服务器 用 `python -B src/moments.py inputs/policy/latest.npz` 记录固定训练起点的膝关节力矩，用 `python -B src/test_response.py` 检验初态、输出层与物理一致性。力臂只用于测量。在 A 机的 `exchange/stride` 私有目录中按原名放入 B 机第 4、5、7 个周期候选的冻结权重、训练配置与完整评估摘要。三次源 SHA 必须与 授权服务器 备份相符。这些权重不再计入 A 机的新增训练步数。
 
 先在 A 机运行 `python -B src/response_run.py issue` 核对来源与训练许可，再运行 `python -B src/response_run.py`。旧策略完成当前候选后再交接。新搜索以原观测拟合承重相关的策略参数变化方向，不给策略增加相位、辅助输入或接管。使用 `python -B src/restore_response.py --resume --stop-after A1-R` 恢复本轮。B 机继续独立的整步周期实验。
 
@@ -122,17 +126,17 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 
 先用 `python -B src/test_anchor.py` 核验分区、训练内排名、冻结前四个张量、成对估计和回滚。A 机执行 `python -B src/anchor_run.py issue`，双机核对并分发 `queue/anchor.json`。两端的启动入口为 `python -B src/anchor_run.py`，同样支持追加 `--resume --stop-after A1-R`。
 
-旧搜索只读取训练起点记录。核对父策略、原选中参数、备选参数矩阵、完整验证批次和轨迹摘要。旧备选只在原父网络的输出层重新生成。对实际步态重新计算时相方向和动作变化范围。首轮直接从旧备选或原始回滚父策略开始。每个新候选以相同 PPO 步数训练后单独评估。使用 `python -B src/alternative.py cycle-A-00108 cycle-A-00114 cycle-B-00041` 复现 Mac 普通训练库的配对比较，数值与 Linux 独立记账。
+旧搜索只读取训练起点记录。核对父策略、原选中参数、备选参数矩阵、完整验证批次和轨迹摘要。旧备选只在原父网络的输出层重新生成。对实际步态重新计算时相方向和动作变化范围。首轮直接从旧备选或原始回滚父策略开始。每个新候选以相同 PPO 步数训练后单独评估。使用 `python -B src/alternative.py cycle-A-00108 cycle-A-00114 cycle-B-00041` 复现 普通训练库的配对比较，新测结果和历史平台分开记账。
 
 ### 偏置与时相的配对试验
 
-在 Mac 的对应运行目录执行 `python -B src/tonus.py cycle-A-00116 cycle-B-00041` 可复现单肌与多肌偏置诊断。训练中用新采样评估正负两个方向，保留速度、侧移和全足地面力等误差，不移动原始触地事件。验证过的初始化只替换最后两个输出张量。后续 PPO 从头采集当前批次。
+在 授权服务器 的对应运行目录执行 `python -B src/tonus.py cycle-A-00116 cycle-B-00041` 可复现单肌与多肌偏置诊断。训练中用新采样评估正负两个方向，保留速度、侧移和全足地面力等误差，不移动原始触地事件。验证过的初始化只替换最后两个输出张量。后续 PPO 从头采集当前批次。
 
 两端运行 `python -B src/test_tone.py`。通过后由 A 端执行 `python -B src/tone_run.py issue` 并核对分发 `queue/tone.json`，两端以 `python -B src/tone_run.py` 启动。中断时可追加 `--resume --stop-after A1-R`。不在未通过 Bare 验收时加载穿戴适应任务。
 
 ### 双脚负荷转移
 
-在有对应父模型的 Mac 运行目录依次执行 `python -B src/paired_loading.py cycle-A-00121 cycle-B-00043` 与 `python -B src/exchange_basis.py cycle-A-00121 cycle-B-00043`。保存短窗零扰动回放和所有提案后的局部测量。每个起点的状态仅来自普通训练库。筛选结果只用于搜索网络改变的方向，不用于直接控制仿真。生成的私有文件 `queue/paired-loading.json` 需在两端校验一致，并与对应父策略核对。
+在有对应父模型的 授权服务器 运行目录依次执行 `python -B src/paired_loading.py cycle-A-00121 cycle-B-00043` 与 `python -B src/exchange_basis.py cycle-A-00121 cycle-B-00043`。保存短窗零扰动回放和所有提案后的局部测量。每个起点的状态仅来自普通训练库。筛选结果只用于搜索网络改变的方向，不用于直接控制仿真。生成的私有文件 `queue/paired-loading.json` 需在两端校验一致，并与对应父策略核对。
 
 运行 `python -B src/test_exchange.py`。通过后由 A 端执行 `python -B src/exchange_run.py issue`，核验并分发 `queue/exchange.json`。两端入口为 `python -B src/exchange_run.py`，恢复时追加 `--resume --stop-after A1-R`。未通过 Bare 验收禁止穿戴适应。
 
@@ -144,7 +148,7 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 
 ### 重新生成恢复示范与延迟回报
 
-首批八份候选到齐后，执行 `python -B src/learn_trace.py cycle-A-001{49..56}`。独立核对命令为 `python -B src/trace_review.py`。这两项只使用 Mac 上已核验的训练权重与训练起点。
+首批八份候选到齐后，执行 `python -B src/learn_trace.py cycle-A-001{49..56}`。独立核对命令为 `python -B src/trace_review.py`。这两项只使用 授权服务器 上已核验的训练权重与训练起点。
 
 按既有私有记录运行 `python -B src/recovery_replay.py cycle-A-00134 cycle-A-00136 cycle-B-00043` 及 `python -B src/load_credit.py cycle-B-00043 cycle-A-00134`。依次用 `python -B src/refresh_library.py cycle-A-00136`、`python -B src/refresh_fit.py cycle-A-00136` 复查短时引导与自主运行，所有轨迹来自训练库。
 
@@ -152,7 +156,7 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 
 ### 四次换重与三层权重调整
 
-在已有私有记录的 Mac 目录，从 `src/sequence_probe.py`、`src/sequence_event.py` 到 `src/deep_basis.py` 依次执行，各自使用相同的两个位置参数 `cycle-A-00136 cycle-B-00043`。训练诊断只做算法比较，不传输短窗动作作为监督。
+在已有私有记录的 授权服务器 目录，从 `src/sequence_probe.py`、`src/sequence_event.py` 到 `src/deep_basis.py` 依次执行，各自使用相同的两个位置参数 `cycle-A-00136 cycle-B-00043`。训练诊断只做算法比较，不传输短窗动作作为监督。
 
 两端运行 `python -B src/test_deep.py`，通过后由 A 机执行 `python -B src/deep_run.py issue`，核验并分发 `queue/deep.json`。两端入口为 `python -B src/deep_run.py`，中断恢复追加 `--resume --stop-after A1-R`。每次均验证父网络摘要、合法训练分组、实际使用的各层权重及训练和验收阶段边界。
 
@@ -166,4 +170,8 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 
 ### 同一初始网络的动作保持对照
 
-使用完成且已核验的候选目录和训练清单，在 Mac 上运行 `python -B src/policy_drift.py`，用 `python -B src/retention_review.py check` 重算训练筛查计数。两机均通过 `python -B src/test_retention.py` 后，由 A 机执行 `python -B src/retention_run.py issue`，核对并分发 `queue/retention-ppo.json`。两机均用 `python -B src/retention_run.py` 接续，恢复时追加 `--resume --stop-after A1-R`。训练内筛查成功的轨迹仅用于动作保持项。已在对照中计算的搜索预算不会再次累计。
+使用完成且已核验的候选目录和训练清单，在 授权服务器 上运行 `python -B src/policy_drift.py`，用 `python -B src/retention_review.py check` 重算训练筛查计数。两机均通过 `python -B src/test_retention.py` 后，由 A 机执行 `python -B src/retention_run.py issue`，核对并分发 `queue/retention-ppo.json`。两机均用 `python -B src/retention_run.py` 接续，恢复时追加 `--resume --stop-after A1-R`。训练内筛查成功的轨迹仅用于动作保持项。已在对照中计算的搜索预算不会再次累计。
+
+### 双足换重与前进速度
+
+在私有环境运行 `python -B src/share_window.py`，参数为已授权的七人开发参考目录。程序仅按锁定的开发清单读取并核对记录。用 `contact_grid.foot_reference()` 将汇总窗口保存为 `queue/sharing-reference.json`，两台机器都要核对摘要。授权服务器 诊断用 `python -B src/support_archive.py`。两机运行 `python -B src/test_grid.py` 后，由 A 机执行 `python -B src/grid_run.py issue`，核验并分发 `queue/grid.json`。两机运行 `python -B src/grid_run.py`，恢复时追加 `--resume --stop-after A1-R`。辅助指标只用于训练，未改变事件检测与原始判分。

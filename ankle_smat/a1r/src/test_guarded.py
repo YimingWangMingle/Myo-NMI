@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 import unittest
 import verify_idle as idle
 import guarded_run as service

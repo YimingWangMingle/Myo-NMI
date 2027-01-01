@@ -1,4 +1,6 @@
 """A-authorized B-side population update. Frozen foreign parents are not new evaluation records."""
+from host_gate import require_worker
+require_worker()
 import stride_run as previous
 from stride_run import *
 import tempo

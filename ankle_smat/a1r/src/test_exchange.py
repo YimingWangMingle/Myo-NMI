@@ -1,3 +1,5 @@
+from host_gate import require_worker
+require_worker()
 from unittest import TestCase,main
 from exchange_study import *
 import exchange_run as service

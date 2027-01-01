@@ -1,4 +1,6 @@
 """A-only, human-only alternation between anticipatory recovery and load response."""
+from host_gate import require_worker
+require_worker()
 import response_run as v4
 from response_run import *
 import reserve as rs

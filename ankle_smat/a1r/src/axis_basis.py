@@ -1,4 +1,6 @@
 """Bounded, joint-specific muscle recruitment templates for fitting the original human output layer."""
+from host_gate import require_worker
+require_worker()
 import muscle_axis as axis
 from toe_release import ex,features_early
 from training_buffer import align,serialize_sweep
@@ -92,7 +94,7 @@ def apply_axes(w,beta,coeff):
     assert coeff.shape==(len(TEMPLATES),) and np.isfinite(coeff).all()
     return ex.project_finite(w,beta,coeff,ex.GROUPS)
 def audit(name):
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     ids=read('queue/stride.json')['normal']
     p=Path('servers',name[6],'output/candidates',name,'latest.npz')
     w=weights(p);choices=np.zeros((12,16))

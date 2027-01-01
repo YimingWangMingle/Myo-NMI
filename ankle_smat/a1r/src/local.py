@@ -1,4 +1,6 @@
 """Linux A1-R commands. Resume is idempotent. Never removes a completed stop marker."""
+from host_gate import require_worker
+require_worker()
 from tasks import *
 def running(name):
     p=WORK/(name+'.lock')

@@ -1,4 +1,6 @@
 """Review training-only displacement and report the frozen development results separately."""
+from host_gate import require_worker
+require_worker()
 from visual_stage import *
 import saturation_review as reports
 from saturation_review import short

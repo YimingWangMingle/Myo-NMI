@@ -1,4 +1,6 @@
 """Fit one policy to newly recovered training actions, then let it walk unassisted before PPO."""
+from host_gate import require_worker
+require_worker()
 from refresh_library import *
 from toe_release import features_early
 def maps(w,x,y,teach,keep):
@@ -30,7 +32,7 @@ def pick(cards):
         r=cards[i];return 3*r['violations']+2*r['early']-2*r['difficult']-1.3*r['good']+.51*r['loss']
     return min(ids,key=cost)
 def fit_and_verify(root,parent,path,teach,keep,slots=8):
-    assert H=='A' and slots==8 or H=='Mac'
+    assert H=='A' and slots==8 or require_worker() in ('A','B')
     check();root.mkdir(parents=True,exist_ok=True)
     doc=read(teach/'summary.json');s=doc['meta'];assert s['parent']==sha(parent)
     v=read('queue/stride.json');hard=s['hard'];hold=[i for i in v['normal'] if i not in s['controls']][:12]
@@ -62,7 +64,7 @@ def fit_and_verify(root,parent,path,teach,keep,slots=8):
             cpu_s=measure()[0]-cpu if H=='A' else None,wall=time.time()-start)
     put(root/'summary.json',summary);return summary
 if __name__=='__main__':
-    assert H=='Mac'
+    assert require_worker() in ('A','B')
     case=sys.argv[1]
     d=Path('logs')/('head-'+case)
     t=fit_and_verify(d,Path('servers/A/output/candidates')/case/'latest.npz',d/'initial.npz',Path('logs')/('fit-'+case),4.,5)
