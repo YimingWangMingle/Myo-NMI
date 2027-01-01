@@ -163,3 +163,7 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 ### 支撑中段的实测限位反力矩
 
 在已核验的私有工作目录依次执行 `src/yield_profile.py`、`src/knee_feedback.py`、`src/limit_budget.py`、`src/foot_moment.py` 和 `src/moment_probe.py`，均用 `python -B` 运行并传入 `cycle-A-00154 cycle-B-00055`。先执行 `python -B src/test_moment.py` 核对每个接触力矩、限位力矩和训练回放的一致性。两端通过后由 A 机执行 `python -B src/moment_run.py issue`，核验并分发 `queue/moment.json`。两端入口为 `python -B src/moment_run.py`，恢复追加 `--resume --stop-after A1-R`。不更新物理参数。
+
+### 同一初始网络的动作保持对照
+
+使用完成且已核验的候选目录和训练清单，在 Mac 上运行 `python -B src/policy_drift.py`，用 `python -B src/retention_review.py check` 重算训练筛查计数。两机均通过 `python -B src/test_retention.py` 后，由 A 机执行 `python -B src/retention_run.py issue`，核对并分发 `queue/retention-ppo.json`。两机均用 `python -B src/retention_run.py` 接续，恢复时追加 `--resume --stop-after A1-R`。训练内筛查成功的轨迹仅用于动作保持项。已在对照中计算的搜索预算不会再次累计。
