@@ -175,3 +175,11 @@ A 机的恢复对照基于合法训练起点体检结果。使用 `src/balance_r
 ### 双足换重与前进速度
 
 在私有环境运行 `python -B src/share_window.py`，参数为已授权的七人开发参考目录。程序仅按锁定的开发清单读取并核对记录。用 `contact_grid.foot_reference()` 将汇总窗口保存为 `queue/sharing-reference.json`，两台机器都要核对摘要。授权服务器 诊断用 `python -B src/support_archive.py`。两机运行 `python -B src/test_grid.py` 后，由 A 机执行 `python -B src/grid_run.py issue`，核验并分发 `queue/grid.json`。两机运行 `python -B src/grid_run.py`，恢复时追加 `--resume --stop-after A1-R`。辅助指标只用于训练，未改变事件检测与原始判分。
+
+### 落地冲击与动作迁移
+
+在已登记的服务器上依次运行 `python -B src/impact_speed.py` 与 `python -B src/reference_impact.py`。后者的参数为已授权的开发参考目录。依次运行 src 中的 native_control、impact_release、impact_basis、impact_pilot 四个 Python 脚本。将私有的 impact-source.json 和 impact-records.npz 同步至两机的 queue 目录。在两台机器上先验证训练起点及两个输入文件的摘要，再运行 `python -B src/test_impact.py`。由 A 运行 `python -B src/impact_run.py issue` 后分发授权文件。两机运行 `python -B src/impact_run.py`，恢复时追加 `--resume --stop-after A1-R`。临时内存只用于新评估的写出。没有双份校验回执时，全部轨迹保留在计算端。通过验收的策略始终在原机完整落盘。
+
+交付分析在 B 机独立运行目录中使用 `python -B src/landing_impact_review.py check`。早期第四轮的 `impact_review.py` 保持独立。跨版本核对使用原始任务票据绑定的源码摘要。Mac 不参与诊断和报告生成。
+
+B 机上的后台复核并行度试验使用 `python -B src/test_audit_slots.py` 和 `python -B src/audit_slots.py inspect` 先核对进程身份。只有独立的训练库复核进程池且调度级别为 SCHED_IDLE 时才允许调整。用 `python -B src/audit_slots.py pilot` 保存观察记录，退出后自动恢复。再从同一批次的实际训练搜索记录和 CPU 日志运行 `chrt --idle 0 python -B src/check_audit_slots.py`。本次对照使用 B74 的原始批次和日志。生产监控入口是 `python -B src/audit_slots.py watch`，使用独占锁，不改变主训练核集。
