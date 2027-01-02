@@ -199,3 +199,11 @@ Mac 始终只编辑、调度、监控和接收备份。下述计算和测试均�
 在合法训练起点核验左右脚的垂直受力，用 `src/force_modes.py` 分解误差，用 `src/repeated_exchange.py` 评估连续承重，按 `src/paired_replay.py` 复核候选选择。筛查对同一批起点比较原始中位数、共同成功起点的中位数和逐起点差值中位数。只有三种比较结果一致，且安全、恢复表现不退化，才采用候选。保留此前试验结果，不将训练库对照计入开发验收。
 
 两机用 `python -B` 运行 `src/test_force_modes.py`、`src/test_paired.py`、`src/test_search_cache.py` 及 `src/test_paired_wire.py`。A 机用 `python -B src/paired_run.py issue` 签发授权并同步两机。等待已有候选结束后用 `python -B src/paired_run.py` 接续训练，恢复时追加 `--resume --stop-after A1-R`。只有两处接收端分别核验并返回回执后才释放临时文件，断连时保留本轮文件。
+
+## 第二十四轮整步曲线对照
+
+计算与测试只在已核实身份的两台授权服务器上执行，Mac 只承担编辑、远程调度监控及备份核验。复用第 56 段人体、固定 v1.4、训练起点及原始评估器，正式起点和独立真人封存。先核对授权期限和原始文件摘要。
+
+用 `src/stride_coverage.py` 核查训练样本对整步曲线的覆盖。对已保留的训练记录，用 `src/heel_clock.py` 和 `src/clock_response.py` 检查按历史触地估计步相的影响。用 `src/test_clock.py` 检查因果性，评估器触地规则保持不变。用 `src/test_curve.py` 检查 15 段的膝角和垂直力变化表示，以及共同误差和起点间差异的分解。
+
+核验前一轮签发记录，双机在原始训练目录用 `python -B src/test_curve_wire.py` 验证调用关系。A 用 `python -B src/curve_run.py issue` 签发并同步到双机。当前候选结束后由 `python -B src/curve_run.py` 接手，必要时附加 `--resume --stop-after A1-R`。已有票据不可重新签发。训练搜索对照 14 个合法起点，再用独立的 18 个训练起点复核。每份策略完成等预算的人体 PPO 和全部 24 个开发起点评估。部署和回放均不启用搜索教师。
